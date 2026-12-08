@@ -1,0 +1,79 @@
+GPU IQ Physical AI Benchmark Lab
+Copyright 2026 GPU IQ, Inc.
+
+This product includes original software licensed under the Apache License,
+Version 2.0 (see LICENSE). It also incorporates, vendors, or depends on the
+following third-party works. Their original licenses and copyright notices
+are reproduced below and are not modified or superseded by this project's
+own Apache 2.0 license.
+
+--------------------------------------------------------------------------
+openvla/openvla
+--------------------------------------------------------------------------
+Source: https://github.com/openvla/openvla
+License: MIT License
+Copyright (c) 2024 Moo Jin Kim, Karl Pertsch, Siddharth Karamcheti.
+
+Used as: pinned third-party dependency (reference model training/inference
+code and the openvla-7b checkpoint). Not vendored into this repository's
+source tree; installed as an external package per docs/installation.
+
+--------------------------------------------------------------------------
+moojink/openvla-oft
+--------------------------------------------------------------------------
+Source: https://github.com/moojink/openvla-oft
+License: MIT License
+Copyright (c) 2025 Moo Jin Kim, Chelsea Finn, Percy Liang.
+
+Used as: reference implementation for Track A numerical correctness
+validation (published checkpoints, e.g. openvla-7b-oft-finetuned-libero-spatial,
+are LIBERO task-suite fine-tunes). Portions of this project's benchmark
+harness (the L1RegressionActionHead / MLPResNet action-head module, the
+BRIDGE_CONSTANTS values, and the get_current_action_mask / get_next_actions_mask
+helper functions) were adapted from this repository's source for use in a
+from-scratch Bridge-dataset serving benchmark. See
+results/historical/2026-12-run4/LIMITATIONS.md for the important distinction
+between that from-scratch benchmark artifact and this repository's actual
+reference-checkpoint correctness validation (Track A), which uses the real
+published checkpoint directly.
+
+--------------------------------------------------------------------------
+Open X-Embodiment / BridgeData V2
+--------------------------------------------------------------------------
+Source: https://robotics-transformer-x.github.io/ ,
+        https://rail-berkeley.github.io/bridgedata/
+License: data released under CC-BY 4.0; associated software under Apache 2.0.
+
+Used as: training/evaluation dataset for the historical Bridge-based
+benchmarks (results/historical/) and for Track B/C/D workload construction.
+Only a small subset of shards is used; see datasets/manifests/ for exact
+provenance and datasets/download/ for retrieval instructions. This project
+does not redistribute the dataset itself.
+
+--------------------------------------------------------------------------
+Lifelong-Robot-Learning/LIBERO
+--------------------------------------------------------------------------
+Source: https://github.com/Lifelong-Robot-Learning/LIBERO
+License: MIT License
+Copyright (c) 2023 Lifelong Robot Learning.
+
+Used as: physical task-success evaluation suite for Track I. Not yet
+integrated as of this NOTICE's creation date; listed here in advance per
+this project's dependency/licensing review process.
+
+--------------------------------------------------------------------------
+vLLM
+--------------------------------------------------------------------------
+Source: https://github.com/vllm-project/vllm
+License: Apache License, Version 2.0.
+
+Used as: pinned third-party dependency (inference serving engine for the
+performance/throughput benchmark tracks). Installed via PyPI release, not
+vendored.
+
+--------------------------------------------------------------------------
+
+This NOTICE file will be updated as additional third-party dependencies,
+datasets, or vendored code are added. A full automated dependency-license
+inventory (per CONTRIBUTING.md / CI) supplements this manually-curated list
+and should be treated as authoritative for anything not yet reflected here.

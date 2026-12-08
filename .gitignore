@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv*/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Environment / secrets — never commit real credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+**/credentials*
+**/*secret*
+
+# Model weights, checkpoints, and large artifacts — never commit binary weights
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+checkpoints/**
+!checkpoints/**/*.md
+datasets/raw/
+datasets/**/*.tfrecord*
+*.npy
+*.npz
+
+# Profiler traces and raw telemetry — large, environment-specific, not for git
+*.ncu-rep
+*.nsys-rep
+*.qdrep
+results/runs/**/profiles/
+results/runs/**/logs/*.log
+
+# Large result artifacts belong in external storage, not git, per spec §10
+results/runs/**/*.parquet
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Dashboard build output
+dashboard/node_modules/
+dashboard/dist/
+
+# Local scratch
+/tmp/
+/scratch/
