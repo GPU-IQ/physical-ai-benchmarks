@@ -1,0 +1,112 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gpuiq-bench"
+version = "0.1.0.dev0"
+description = "GPU IQ Physical AI Benchmark Lab — research-grade benchmarking framework for Physical AI (VLA) workloads on shared/multi-tenant GPU infrastructure."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+authors = [
+    { name = "GPU IQ, Inc." },
+]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+# Core dependencies: required by the CLI, experiment-manifest schema,
+# statistics, telemetry, and reporting modules regardless of which model
+# or serving backend is being benchmarked. Deliberately excludes torch,
+# transformers, vllm, tensorflow — those are backend-specific, see
+# [project.optional-dependencies] and docs/adr/0001-dual-dependency-environments.md.
+dependencies = [
+    "click>=8.1",
+    "pydantic>=2.6",
+    "jsonschema>=4.21",
+    "pyyaml>=6.0",
+    "rich>=13.7",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "pyarrow>=15.0",
+    "scipy>=1.12",
+    "nvidia-ml-py>=12.550",
+]
+
+[project.optional-dependencies]
+# Training / HuggingFace-reference stack. Pinned to the exact versions
+# already verified working together on the Charter GPU box (see
+# physical-ai-benchmarks-hardware-manifest.json, /workspace/venv).
+training = [
+    "torch==2.9.1",
+    "torchvision==0.24.1",
+    "torchaudio==2.11.0",
+    "transformers==4.40.1",
+    "timm==1.0.31",
+    "peft==0.11.1",
+    "tensorflow-cpu==2.15.0",
+    "tensorflow-datasets==4.9.3",
+    "tensorflow-metadata==1.14.0",
+    "protobuf>=3.20.3,<4.24",
+    # moojink/dlimp_openvla is OpenVLA's own documented fork/install path for
+    # dlimp (force-reinstalled --no-deps per OpenVLA's setup instructions,
+    # since plain `pip install dlimp` pulls GPU tensorflow and corrupts the
+    # tensorflow-cpu install above — see docs/known-issues.md).
+    "dlimp @ git+https://github.com/moojink/dlimp_openvla.git",
+]
+
+# vLLM performance-serving stack. Pinned to the exact versions already
+# verified working together on the Charter GPU box (see
+# physical-ai-benchmarks-hardware-manifest.json, /workspace/venv-vllm).
+# Requires Python >=3.12 — see docs/adr/0001-dual-dependency-environments.md
+# for why this is a separate environment from `training`, not merged.
+serving-vllm = [
+    "torch==2.14.0",
+    "torchvision==0.29.0",
+    "torchaudio==2.11.0",
+    "transformers==5.22.2",
+    "timm==1.0.31",
+    "vllm==0.34.0",
+]
+
+# Development tooling: lint, type-check, test — no GPU/model dependencies.
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.5",
+    "mypy>=1.10",
+    "pre-commit>=3.7",
+    "pip-licenses>=4.4",
+]
+
+[project.scripts]
+gpuiq-bench = "gpuiq_bench.cli.main:cli"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.11"
+packages = ["gpuiq_bench"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+markers = [
+    "integration: requires a real GPU and model weights, skipped by default",
+    "correctness: Track A numerical correctness checks, requires reference checkpoints",
+    "regression: longer-running regression checks against historical baselines",
+]

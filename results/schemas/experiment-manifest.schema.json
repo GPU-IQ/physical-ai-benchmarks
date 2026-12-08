@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/gpuiq/physical-ai-benchmarks/results/schemas/experiment-manifest.schema.json",
+  "title": "GPU IQ Physical AI Benchmark — Experiment Manifest",
+  "description": "Schema version 0.1.0. Every benchmark run must produce a manifest.json conforming to this schema. See spec §10 and docs/methodology/experiment-manifest.md for field-by-field rationale.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "experiment_id",
+    "timestamp_utc",
+    "track",
+    "profile",
+    "git",
+    "hardware",
+    "software",
+    "model",
+    "dataset",
+    "execution",
+    "results_summary",
+    "known_limitations",
+    "validation_status"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "0.1.0" },
+    "experiment_id": {
+      "type": "string",
+      "description": "Unique identifier, e.g. a ULID or UUIDv7. Must match the results/runs/<experiment-id>/ directory name."
+    },
+    "timestamp_utc": { "type": "string", "format": "date-time" },
+    "track": {
+      "type": "string",
+      "enum": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"]
+    },
+    "profile": {
+      "type": "string",
+      "enum": ["smoke", "development", "research", "endurance"],
+      "description": "spec §9 — research reports must explicitly identify which profile generated the results. smoke/development results must never be presented as publication-grade."
+    },
+    "git": {
+      "type": "object",
+      "required": ["commit", "dirty"],
+      "properties": {
+        "commit": { "type": "string" },
+        "dirty": { "type": "boolean" }
+      }
+    },
+    "hardware": {
+      "type": "object",
+      "required": ["gpu_uuids_or_sanitized_ids", "driver_version", "cuda_version"],
+      "properties": {
+        "gpu_uuids_or_sanitized_ids": { "type": "array", "items": { "type": "string" } },
+        "driver_version": { "type": "string" },
+        "cuda_version": { "type": "string" },
+        "gpu_clocks_mhz": { "type": "object" },
+        "gpu_power_limit_w": { "type": "number" }
+      }
+    },
+    "software": {
+      "type": "object",
+      "required": ["pytorch_version", "serving_engine"],
+      "properties": {
+        "pytorch_version": { "type": "string" },
+        "serving_engine": {
+          "type": "object",
+          "required": ["name", "version", "commit"],
+          "properties": {
+            "name": { "type": "string", "enum": ["huggingface-transformers", "vllm"] },
+            "version": { "type": "string" },
+            "commit": {
+              "type": ["string", "null"],
+              "description": "Git commit hash if built from source. MUST be null (not fabricated) if installed from a PyPI/conda release with no corresponding commit — e.g. vllm==0.34.0 installed via pip. See docs/methodology/reproducibility.md."
+            },
+            "source": {
+              "type": "string",
+              "enum": ["pypi-release", "conda-release", "source-build"],
+              "description": "Required whenever commit is null, to make the 'why is this null' reason explicit rather than ambiguous."
+            }
+          }
+        },
+        "container_image": { "type": "string" }
+      }
+    },
+    "model": {
+      "type": "object",
+      "required": ["identifier", "revision_or_commit", "checkpoint_sha256", "is_reference_checkpoint"],
+      "properties": {
+        "identifier": { "type": "string" },
+        "revision_or_commit": { "type": "string" },
+        "checkpoint_sha256": { "type": "string" },
+        "is_reference_checkpoint": {
+          "type": "boolean",
+          "description": "True only if this is the genuine published reference checkpoint (e.g. moojink/openvla-7b-oft-finetuned-libero-spatial), not a custom/from-scratch architecture clone trained on different data. See results/historical/2026-12-run4/LIMITATIONS.md for why this distinction is load-bearing."
+        },
+        "adapter_config": { "type": ["object", "null"] },
+        "action_head_config": { "type": ["object", "null"] },
+        "precision": { "type": "string" }
+      }
+    },
+    "dataset": {
+      "type": "object",
+      "required": ["identifier", "revision", "license"],
+      "properties": {
+        "identifier": { "type": "string" },
+        "revision": { "type": "string" },
+        "license": { "type": "string" },
+        "num_episodes": { "type": "integer" },
+        "num_shards_used": { "type": "integer" },
+        "num_shards_total": { "type": "integer" }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "required": ["concurrency_or_rate", "warmup_requests", "random_seed", "raw_request_count", "successful_request_count", "failed_or_timeout_count"],
+      "properties": {
+        "concurrency_or_rate": { "type": "number" },
+        "arrival_model": { "type": "string", "enum": ["closed-loop", "open-loop-fixed-rate", "poisson", "bursty"] },
+        "warmup_requests": { "type": "integer" },
+        "random_seed": { "type": "integer" },
+        "raw_request_count": { "type": "integer" },
+        "successful_request_count": { "type": "integer" },
+        "failed_or_timeout_count": { "type": "integer" },
+        "trial_duration_s": { "type": "number" },
+        "cache_settings": { "type": "object" },
+        "network_conditions": { "type": "object" }
+      }
+    },
+    "results_summary": {
+      "type": "object",
+      "description": "Track-specific; see docs/methodology/ per track for the expected fields. Always include units in key names (e.g. p50_latency_ms, not p50_latency)."
+    },
+    "known_limitations": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "description": "Never empty. Every run has at least 'profile=smoke/development, not publication-grade sample size' or an explicit statement of why it is publication-grade."
+    },
+    "validation_status": {
+      "type": "string",
+      "enum": ["unvalidated", "correctness-pending", "correctness-passed", "correctness-failed"],
+      "description": "spec Track A gate: comparative performance claims must not be presented as validated while this is anything other than correctness-passed for the model/serving combination under test."
+    }
+  }
+}

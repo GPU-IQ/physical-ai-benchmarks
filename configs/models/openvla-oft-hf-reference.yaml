@@ -1,0 +1,17 @@
+id: openvla-oft-hf-reference
+display_name: "OpenVLA-OFT — Hugging Face (reference correctness implementation)"
+purpose: reference
+checkpoint:
+  identifier: moojink/openvla-7b-oft-finetuned-libero-spatial
+  license: MIT
+  task_suite: LIBERO-Spatial
+serving_engine: huggingface-transformers
+is_reference_checkpoint: true
+notes: >
+  The genuine published OpenVLA-OFT checkpoint, downloaded 2026-12-08.
+  IMPORTANT: this is a LIBERO-Spatial task-suite fine-tune, not a
+  Bridge-trained checkpoint — no published Bridge-trained OFT checkpoint
+  exists. It includes a proprio_projector component (proprioceptive-state
+  input) that openvla-oft-vllm-custom-arch (below) does not yet implement.
+  Track A correctness validation must use LIBERO-Spatial inputs with this
+  checkpoint, not Bridge data.

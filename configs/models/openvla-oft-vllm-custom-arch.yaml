@@ -1,0 +1,20 @@
+id: openvla-oft-vllm-custom-arch
+display_name: "OpenVLA-OFT — custom vLLM (existing experimental implementation)"
+purpose: existing-experimental
+checkpoint:
+  identifier: local — vanilla openvla-7b base weights + OFT-style serving code
+  license: MIT (base weights), MIT (vendored moojink/openvla-oft code, see NOTICE)
+  task_suite: none (Bridge subset, from-scratch 10-step LoRA + action head)
+serving_engine: vllm
+is_reference_checkpoint: false
+notes: >
+  NOT a reproduction of the published OpenVLA-OFT model. This is vanilla
+  OpenVLA-7B's own pretrained weights, served through OFT-style parallel-
+  decode architecture (StepPool token pooling + external L1RegressionActionHead),
+  with a from-scratch LoRA adapter and action head trained for 10 steps on a
+  787-episode Bridge subset. Architecturally representative of OFT's serving
+  pattern (useful for Tracks B/C/F/G, which care about serving-shape
+  throughput/latency), but says nothing about the real OpenVLA-OFT model's
+  task performance or numerical behavior. Does not implement the
+  proprio_projector component the real checkpoint ships with. See
+  results/historical/2026-12-run4/LIMITATIONS.md.
