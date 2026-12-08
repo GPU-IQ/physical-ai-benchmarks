@@ -1,0 +1,152 @@
+{
+  "backend": "vllm_multi_lora",
+  "concurrency_sweep": [
+    {
+      "concurrency": 1,
+      "n_requests": 3,
+      "wall_total_s": 0.2659910344518721,
+      "throughput_req_per_s": 11.278575633882179,
+      "latency_ms_avg": 87.39278791472316,
+      "latency_ms_p50": 87.3673940077424,
+      "latency_ms_p95": 87.49616984277964,
+      "latency_ms_p99": 87.49616984277964,
+      "latency_ms_min": 87.31479989364743,
+      "latency_ms_max": 87.49616984277964,
+      "metrics_missing": 0
+    },
+    {
+      "concurrency": 2,
+      "n_requests": 6,
+      "wall_total_s": 0.3160140896216035,
+      "throughput_req_per_s": 18.98649521350274,
+      "latency_ms_avg": 96.22442854257922,
+      "latency_ms_p50": 100.06552515551448,
+      "latency_ms_p95": 100.30647600069642,
+      "latency_ms_p99": 100.30647600069642,
+      "latency_ms_min": 92.15608891099691,
+      "latency_ms_max": 100.30647600069642,
+      "metrics_missing": 0
+    },
+    {
+      "concurrency": 4,
+      "n_requests": 12,
+      "wall_total_s": 0.3138100244104862,
+      "throughput_req_per_s": 38.239696206463854,
+      "latency_ms_avg": 97.40506892558187,
+      "latency_ms_p50": 99.33973429724574,
+      "latency_ms_p95": 99.65309733524919,
+      "latency_ms_p99": 99.65309733524919,
+      "latency_ms_min": 91.35897224768996,
+      "latency_ms_max": 99.65309733524919,
+      "metrics_missing": 0
+    },
+    {
+      "concurrency": 8,
+      "n_requests": 24,
+      "wall_total_s": 0.3274703514762223,
+      "throughput_req_per_s": 73.28907759682374,
+      "latency_ms_avg": 102.45632296816136,
+      "latency_ms_p50": 103.37613383308053,
+      "latency_ms_p95": 103.54479681700468,
+      "latency_ms_p99": 103.54899195954204,
+      "latency_ms_min": 95.64406424760818,
+      "latency_ms_max": 103.54899195954204,
+      "metrics_missing": 0
+    },
+    {
+      "concurrency": 16,
+      "n_requests": 48,
+      "wall_total_s": 0.5180391762405634,
+      "throughput_req_per_s": 92.6570850265388,
+      "latency_ms_avg": 149.28254628709206,
+      "latency_ms_p50": 116.65174085646868,
+      "latency_ms_p95": 218.98709097877145,
+      "latency_ms_p99": 218.99475110694766,
+      "latency_ms_min": 107.41936368867755,
+      "latency_ms_max": 218.99475110694766,
+      "metrics_missing": 0
+    },
+    {
+      "concurrency": 32,
+      "n_requests": 96,
+      "wall_total_s": 0.6886412119492888,
+      "throughput_req_per_s": 139.4049591197998,
+      "latency_ms_avg": 201.43317632512966,
+      "latency_ms_p50": 143.7780950218439,
+      "latency_ms_p95": 332.2270633652806,
+      "latency_ms_p99": 332.2385083884001,
+      "latency_ms_min": 130.07605215534568,
+      "latency_ms_max": 332.2385083884001,
+      "metrics_missing": 0
+    },
+    {
+      "concurrency": 64,
+      "n_requests": 192,
+      "wall_total_s": 1.0684894691221416,
+      "throughput_req_per_s": 179.69292683599863,
+      "latency_ms_avg": 307.959638320123,
+      "latency_ms_p50": 188.85029992088675,
+      "latency_ms_p95": 578.957268036902,
+      "latency_ms_p99": 578.972278162837,
+      "latency_ms_min": 167.5988184288144,
+      "latency_ms_max": 578.976244200021,
+      "metrics_missing": 0
+    },
+    {
+      "concurrency": 96,
+      "n_requests": 288,
+      "wall_total_s": 1.573185888119042,
+      "throughput_req_per_s": 183.06800370828603,
+      "latency_ms_avg": 459.73222492385605,
+      "latency_ms_p50": 399.4091027416289,
+      "latency_ms_p95": 622.1418417990208,
+      "latency_ms_p99": 622.1684589982033,
+      "latency_ms_min": 370.6705952063203,
+      "latency_ms_max": 622.1746569499373,
+      "metrics_missing": 0
+    },
+    {
+      "concurrency": 128,
+      "n_requests": 384,
+      "wall_total_s": 2.0332435881718993,
+      "throughput_req_per_s": 188.86079475861354,
+      "latency_ms_avg": 596.8472748063505,
+      "latency_ms_p50": 498.7971023656428,
+      "latency_ms_p95": 823.8139641471207,
+      "latency_ms_p99": 832.8011226840317,
+      "latency_ms_min": 473.22282614186406,
+      "latency_ms_max": 832.8058188781142,
+      "metrics_missing": 0
+    },
+    {
+      "concurrency": 192,
+      "n_requests": 576,
+      "wall_total_s": 3.108076495118439,
+      "throughput_req_per_s": 185.32362408218347,
+      "latency_ms_avg": 911.9568277270041,
+      "latency_ms_p50": 716.3274879567325,
+      "latency_ms_p95": 1422.4859080277383,
+      "latency_ms_p99": 1422.521956730634,
+      "latency_ms_min": 636.0204801894724,
+      "latency_ms_max": 1422.5292871706188,
+      "metrics_missing": 0
+    },
+    {
+      "concurrency": 256,
+      "n_requests": 768,
+      "wall_total_s": 3.836133887525648,
+      "throughput_req_per_s": 200.20156295831717,
+      "latency_ms_avg": 1103.5075275710067,
+      "latency_ms_p50": 899.2356611415744,
+      "latency_ms_p95": 1633.9630330912769,
+      "latency_ms_p99": 1652.3231640458107,
+      "latency_ms_min": 695.3021651133895,
+      "latency_ms_max": 1668.3381330221891,
+      "metrics_missing": 0
+    }
+  ],
+  "adapters": {
+    "w1": "/workspace/checkpoints/vllm-lora-w1-w1-b16",
+    "w2": "/workspace/checkpoints/vllm-lora-w2-w1-b8"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "baseline": {
+    "n_requests": 20,
+    "preprocess_ms_avg": 1.1286558816209435,
+    "generate_ms_avg": 109.18403170071542,
+    "total_ms_avg": 110.31268758233637,
+    "total_ms_p50": 110.21614447236061,
+    "total_ms_p95": 111.36400746181607,
+    "total_ms_p99": 111.36400746181607,
+    "total_ms_min": 109.99339586123824,
+    "total_ms_max": 111.36400746181607
+  },
+  "sweep": [
+    {
+      "injected_delay_ms": 0,
+      "measured_total_ms_avg": 110.05636295303702,
+      "classification": "tolerable for most closed-loop tasks"
+    },
+    {
+      "injected_delay_ms": 10,
+      "measured_total_ms_avg": 120.18260331824422,
+      "classification": "tolerable for most closed-loop tasks"
+    },
+    {
+      "injected_delay_ms": 25,
+      "measured_total_ms_avg": 135.21245401352644,
+      "classification": "tolerable for most closed-loop tasks"
+    },
+    {
+      "injected_delay_ms": 50,
+      "measured_total_ms_avg": 160.16551768407226,
+      "classification": "tolerable for most closed-loop tasks"
+    },
+    {
+      "injected_delay_ms": 100,
+      "measured_total_ms_avg": 210.25722408667207,
+      "classification": "tolerable for most closed-loop tasks"
+    },
+    {
+      "injected_delay_ms": 200,
+      "measured_total_ms_avg": 310.4045140556991,
+      "classification": "marginal / degraded control"
+    },
+    {
+      "injected_delay_ms": 500,
+      "measured_total_ms_avg": 610.6095449998975,
+      "classification": "unusable for reactive control"
+    },
+    {
+      "injected_delay_ms": 1000,
+      "measured_total_ms_avg": 1110.985813010484,
+      "classification": "unusable for reactive control"
+    }
+  ]
+}

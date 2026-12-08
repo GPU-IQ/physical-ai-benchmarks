@@ -1,0 +1,138 @@
+{
+  "backend": "vllm_oft_pooling",
+  "concurrency_sweep": [
+    {
+      "concurrency": 1,
+      "n_requests": 3,
+      "wall_total_s": 0.07258376479148865,
+      "throughput_req_per_s": 41.33155683806287,
+      "latency_ms_avg": 24.194588263829548,
+      "latency_ms_p50": 23.967702873051167,
+      "latency_ms_p95": 24.796003010123968,
+      "latency_ms_p99": 24.796003010123968,
+      "latency_ms_min": 23.820058908313513,
+      "latency_ms_max": 24.796003010123968
+    },
+    {
+      "concurrency": 2,
+      "n_requests": 6,
+      "wall_total_s": 0.11833496997132897,
+      "throughput_req_per_s": 50.70352408467017,
+      "latency_ms_avg": 39.44498999044299,
+      "latency_ms_p50": 35.49257107079029,
+      "latency_ms_p95": 47.558225225657225,
+      "latency_ms_p99": 47.558225225657225,
+      "latency_ms_min": 35.28417367488146,
+      "latency_ms_max": 47.558225225657225
+    },
+    {
+      "concurrency": 4,
+      "n_requests": 12,
+      "wall_total_s": 0.40360962972044945,
+      "throughput_req_per_s": 29.73169893966978,
+      "latency_ms_avg": 134.53654324014983,
+      "latency_ms_p50": 77.45703868567944,
+      "latency_ms_p95": 251.35472090914845,
+      "latency_ms_p99": 251.35472090914845,
+      "latency_ms_min": 74.79787012562156,
+      "latency_ms_max": 251.35472090914845
+    },
+    {
+      "concurrency": 8,
+      "n_requests": 24,
+      "wall_total_s": 0.37118887482210994,
+      "throughput_req_per_s": 64.65711024206169,
+      "latency_ms_avg": 123.72962494070332,
+      "latency_ms_p50": 121.17923470214009,
+      "latency_ms_p95": 131.7519349977374,
+      "latency_ms_p99": 131.7519349977374,
+      "latency_ms_min": 118.25770512223244,
+      "latency_ms_max": 131.7519349977374
+    },
+    {
+      "concurrency": 16,
+      "n_requests": 48,
+      "wall_total_s": 0.7229507500305772,
+      "throughput_req_per_s": 66.39456421889021,
+      "latency_ms_avg": 240.98358334352574,
+      "latency_ms_p50": 234.18288119137287,
+      "latency_ms_p95": 255.98064810037613,
+      "latency_ms_p99": 255.98064810037613,
+      "latency_ms_min": 232.78722073882818,
+      "latency_ms_max": 255.98064810037613
+    },
+    {
+      "concurrency": 32,
+      "n_requests": 96,
+      "wall_total_s": 1.4414734290912747,
+      "throughput_req_per_s": 66.5985220834211,
+      "latency_ms_avg": 480.4911430304249,
+      "latency_ms_p50": 461.1270623281598,
+      "latency_ms_p95": 520.3121877275407,
+      "latency_ms_p99": 520.3121877275407,
+      "latency_ms_min": 460.0341790355742,
+      "latency_ms_max": 520.3121877275407
+    },
+    {
+      "concurrency": 64,
+      "n_requests": 192,
+      "wall_total_s": 2.8416115567088127,
+      "throughput_req_per_s": 67.56729277325175,
+      "latency_ms_avg": 947.2038522362709,
+      "latency_ms_p50": 912.9816880449653,
+      "latency_ms_p95": 1015.988155733794,
+      "latency_ms_p99": 1015.988155733794,
+      "latency_ms_min": 912.6417129300535,
+      "latency_ms_max": 1015.988155733794
+    },
+    {
+      "concurrency": 96,
+      "n_requests": 288,
+      "wall_total_s": 4.429896643850952,
+      "throughput_req_per_s": 65.01280349277829,
+      "latency_ms_avg": 1476.6322146169841,
+      "latency_ms_p50": 1483.660944737494,
+      "latency_ms_p95": 1486.3799321465194,
+      "latency_ms_p99": 1486.3799321465194,
+      "latency_ms_min": 1459.855766966939,
+      "latency_ms_max": 1486.3799321465194
+    },
+    {
+      "concurrency": 128,
+      "n_requests": 384,
+      "wall_total_s": 6.138492749538273,
+      "throughput_req_per_s": 62.5560729103873,
+      "latency_ms_avg": 2046.1642498460908,
+      "latency_ms_p50": 2048.1609338894486,
+      "latency_ms_p95": 2052.5313173420727,
+      "latency_ms_p99": 2052.5313173420727,
+      "latency_ms_min": 2037.8004983067513,
+      "latency_ms_max": 2052.5313173420727
+    },
+    {
+      "concurrency": 192,
+      "n_requests": 576,
+      "wall_total_s": 9.317116864956915,
+      "throughput_req_per_s": 61.82169960392179,
+      "latency_ms_avg": 3105.705621652305,
+      "latency_ms_p50": 3078.3977429382503,
+      "latency_ms_p95": 3160.7039319351315,
+      "latency_ms_p99": 3160.7039319351315,
+      "latency_ms_min": 3078.0151900835335,
+      "latency_ms_max": 3160.7039319351315
+    },
+    {
+      "concurrency": 256,
+      "n_requests": 768,
+      "wall_total_s": 12.460474470630288,
+      "throughput_req_per_s": 61.63489213915562,
+      "latency_ms_avg": 4153.491490210096,
+      "latency_ms_p50": 4140.67422831431,
+      "latency_ms_p95": 4192.921021021903,
+      "latency_ms_p99": 4192.921021021903,
+      "latency_ms_min": 4126.879221294075,
+      "latency_ms_max": 4192.921021021903
+    }
+  ],
+  "adapter": "/workspace/checkpoints/bench-lora-oft-out-w1-b8"
+}
