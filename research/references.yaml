@@ -1,0 +1,75 @@
+# Structured per-reference metadata, supplementing research/references.bib.
+# Per spec §14: record relevant tracks, supported hypotheses, methodological
+# limitations, and whether a reference directly validates a claim or merely
+# motivates an experiment. Do not represent any of these papers' own results
+# as independent reproduction of this project's benchmark results.
+
+- key: kim2024openvla
+  title: "OpenVLA: An Open-Source Vision-Language-Action Model"
+  doi_or_arxiv: "arXiv:2406.09246"
+  tracks: [A, B, I]
+  role: motivates
+  notes: >
+    Defines the vanilla OpenVLA architecture and action representation this
+    project's "vanilla" model configs are built from. Does not itself
+    validate this project's benchmark numbers.
+
+- key: kim2025openvlaoft
+  title: "Fine-Tuning Vision-Language-Action Models: Optimizing Speed and Success"
+  doi_or_arxiv: "arXiv:2502.19645"
+  tracks: [A, B, E, F]
+  role: motivates
+  notes: >
+    Source of the parallel-decode / continuous-action / action-chunking
+    architecture this project's OFT configs implement. The paper's own
+    reported speed/success numbers are NOT a substitute for this project's
+    own Track A correctness validation or Track I task-success evaluation —
+    different hardware, different checkpoint, different measurement
+    methodology.
+
+- key: kwon2023pagedattention
+  title: "Efficient Memory Management for Large Language Model Serving with PagedAttention"
+  doi_or_arxiv: "arXiv:2309.06180"
+  tracks: [C, G]
+  role: motivates
+  notes: "Underlies vLLM's KV-cache management and continuous batching, relevant to interpreting Track C/G results."
+
+- key: agrawal2024sarathiserve
+  title: "Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve"
+  doi_or_arxiv: "arXiv:2403.02310"
+  tracks: [C, F, G]
+  role: motivates
+  notes: "Relevant to interpreting the prefill/decode execution-characteristic hypothesis flagged in Track F (the 2026-12-07 OFT throughput-ceiling finding)."
+
+- key: chen2023punica
+  title: "Punica: Multi-Tenant LoRA Serving"
+  doi_or_arxiv: "arXiv:2310.18547"
+  tracks: [H]
+  role: motivates
+  notes: "vLLM's multi-LoRA batching (used by this project's existing multi-LoRA benchmarks) is built on this line of work."
+
+- key: sheng2023slora
+  title: "S-LoRA: Serving Thousands of Concurrent LoRA Adapters"
+  doi_or_arxiv: "arXiv:2311.03285"
+  tracks: [H]
+  role: motivates
+  notes: "Relevant to adapter residency/eviction design for Track H's larger adapter-count sweeps (8/16/32), not yet exercised by this project's existing 2-adapter benchmarks."
+
+- key: zhong2024distserve
+  title: "DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving"
+  doi_or_arxiv: "arXiv:2401.09670"
+  tracks: [C, M]
+  role: motivates
+  notes: "Relevant to this project's 'action goodput' / deadline-compliant-throughput metric definitions (spec §8), which are deliberately goodput- not throughput-only."
+
+- key: liu2023libero
+  title: "LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot Learning"
+  doi_or_arxiv: "arXiv:2306.03310"
+  tracks: [A, I]
+  role: validates
+  notes: >
+    Direct dependency for Track I (physical task-success evaluation) and
+    for Track A's correctness fixture, since the real published OpenVLA-OFT
+    checkpoints are LIBERO task-suite fine-tunes (see
+    configs/models/openvla-oft-hf-reference.yaml). License confirmed MIT,
+    2026-12-08.
