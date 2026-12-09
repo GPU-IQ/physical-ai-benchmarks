@@ -100,3 +100,68 @@ exists and can be re-run to regenerate real raw data).
 `vllm_concurrency_oft_results.json` + `vllm_concurrency_oft_events.jsonl` —
 complete, unmodified, no missing artifacts (these two files; see above for
 the one separately-missing profiling artifact).
+
+## Follow-up (2026-12-08/09) — proprio-projector gap: CLOSED (training + serving)
+
+The "missing proprioceptive-state input / proprio projector" gap identified
+above is now closed on both the training and serving sides.
+
+**Training side (2026-12-08)**:
+- `train_bench_oft.py` (Charter box) now instantiates a real `ProprioProjector`
+  (vendored verbatim from `moojink/openvla-oft`'s `prismatic/models/projectors.py`,
+  fetched directly from GitHub, not reconstructed from memory), trains it
+  alongside the LoRA adapter and action head, and saves it as
+  `proprio_projector--latest.pt`.
+- Verified with a real 10-step run on `bridge_orig`: descending loss, zero
+  NaNs, and the saved checkpoint's `fc1`/`fc2` shapes match the real
+  reference checkpoint's `proprio_projector--150000_checkpoint.pt` exactly
+  (`(4096, 8)` / `(4096, 4096)`).
+- Caught and fixed a real bug in the process: the vendored constants file
+  hardcoded `PROPRIO_DIM = 7`, which crashed on first real use
+  (`mat1 and mat2 shapes cannot be multiplied (2x8 and 7x4096)`). The actual
+  OXE-standardized `bridge_orig` proprio state is 8-dim (`StateEncoding.POS_EULER`:
+  6D EEF pose + 1 pad + 1 gripper), confirmed via
+  `OXE_DATASET_CONFIGS["bridge_orig"]["state_encoding"]`, not 7. Corrected to 8.
+
+**Serving side (2026-12-09)**: `openvla_oft_vllm.py`/`OpenVLAOFTForActionPrediction`
+(the actual model class this run's `vllm_concurrency_oft_*` numbers came
+from) now loads the trained proprio projector and forwards it. Proprio
+required its own new vLLM multimodal modality (a custom
+`MultiModalDataParser` subparser + a `get_passthrough_data()`-based
+`ModalityDataItems` subclass, bypassing the HF processor entirely, plus a
+second `PromptInsertion` under its own modality name sharing the image
+insertion's `PromptIndexTargets.prefix([bos_token_id])` target) — this
+composition was de-risked with two standalone toy prototypes
+(`toy_proprio_multimodal.py`, `toy_proprio_multimodal2.py`) before being
+added to the production class, following this project's established
+discipline of proving risky vLLM-internals patterns in isolation first (the
+same approach `toy_steppool_model.py` used for the pooling pattern). Several
+real implementation bugs were caught and fixed along the way (a literal-
+token-match target breaks vLLM's automatic dummy-profiling pass; wrapping a
+multi-image batch's combined embedding tensor in a single list entry breaks
+vLLM's implicit per-item auto-splitting; the vision backbone's output is a
+3D `(num_images, num_patches, hidden)` tensor, not a pre-flattened 2D one).
+
+Verified against the REAL 7B model, not a toy (`verify_oft_vllm.py`,
+`verify_oft_proprio_ablation.py`): base model and LoRA-applied passes both
+produce real `(5, 7)` action chunks with real images, no NaNs; the real
+trained LoRA genuinely changes the output vs base (max abs diff 4.72); and
+critically, two very different real proprio vectors on the same
+image+instruction+LoRA produce genuinely different outputs (max abs diff
+0.27) — confirming proprio is real signal reaching the model, not silently
+dropped by a masking/shape bug. `DEFAULT_ACTION_HEAD_PATH` was also updated
+to point at the new proprio-trained checkpoint set
+(`bench-lora-oft-proprio-out-w1-b8`), since an action head trained without
+proprio input would otherwise be fed hidden states from a model that now
+also attends to a proprio token — a real distribution mismatch, not just a
+stale default.
+
+**What is still NOT closed**: this remains NOT a reproduction of the
+published OpenVLA-OFT model (see "Title correction" above) — the gap closed
+here is architectural/plumbing completeness (the custom implementation can
+now express the real model's proprio pathway at all), not task-performance
+validation. Track A's real correctness comparison (against the genuine
+`openvla-7b-oft-libero-spatial-REFERENCE` checkpoint on LIBERO-spatial
+inputs) still has not been run. This run's own serving numbers above were
+produced without proprio and remain accurately described as such — they
+have not been re-measured with the now-closed proprio pathway.

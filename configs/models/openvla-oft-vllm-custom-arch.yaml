@@ -15,6 +15,32 @@ notes: >
   787-episode Bridge subset. Architecturally representative of OFT's serving
   pattern (useful for Tracks B/C/F/G, which care about serving-shape
   throughput/latency), but says nothing about the real OpenVLA-OFT model's
-  task performance or numerical behavior. Does not implement the
-  proprio_projector component the real checkpoint ships with. See
+  task performance or numerical behavior. See
   results/historical/2026-12-run4/LIMITATIONS.md.
+
+  Proprio-projector status (2026-12-09): CLOSED on both training and serving
+  sides. Training side (train_bench_oft.py, 2026-12-08): builds a real
+  ProprioProjector (vendored verbatim from moojink/openvla-oft, shapes
+  verified against the real reference checkpoint's
+  proprio_projector--150000_checkpoint.pt), trains it alongside the LoRA
+  adapter + action head -- verified with a real 10-step run, descending
+  loss, zero NaNs, checkpoint shapes matching the reference exactly.
+  Serving side (openvla_oft_vllm.py, this config's actual vLLM model class,
+  2026-12-09): loads the trained proprio_projector and forwards it through a
+  new "proprio" vLLM multimodal modality (custom MultiModalDataParser +
+  passthrough-data ModalityDataItems + a second PromptInsertion sharing the
+  image insertion's `PromptIndexTargets.prefix([bos_token_id])` target,
+  composing correctly to produce the real-model's [vision patches][proprio]
+  [text] layout -- de-risked via toy_proprio_multimodal.py and
+  toy_proprio_multimodal2.py before being added to the production class).
+  Verified against the REAL 7B model (not a toy): base model and LoRA-applied
+  passes both produce real (5,7) action chunks, no NaNs
+  (verify_oft_vllm.py); LoRA genuinely changes the output vs base (max abs
+  diff 4.72); and critically, two very different real proprio vectors on the
+  same image+instruction+LoRA produce genuinely different outputs (max abs
+  diff 0.27, verify_oft_proprio_ablation.py) -- confirming proprio is real
+  signal reaching the model, not silently dropped. Still true: this is NOT a
+  reproduction of the published OpenVLA-OFT model (see above) -- the gap
+  closed here is architectural/plumbing completeness, not task-performance
+  validation. Track A's real correctness comparison against the genuine
+  reference checkpoint on LIBERO-spatial inputs still has not been run.
