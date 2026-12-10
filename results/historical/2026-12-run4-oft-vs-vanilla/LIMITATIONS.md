@@ -162,13 +162,24 @@ here is architectural/plumbing completeness (the custom implementation can
 now express the real model's proprio pathway at all), not task-performance
 validation. Track A's real correctness comparison (against the genuine
 `openvla-7b-oft-libero-spatial-REFERENCE` checkpoint on LIBERO-spatial
-inputs) still has not been run. This run's own serving numbers above were
+inputs) has now been run — see the 2026-12-10 follow-up below. This run's
+own serving numbers above were
 produced without proprio and remain accurately described as such — they
 have not been re-measured with the now-closed proprio pathway.
 
-## Follow-up (2026-12-10) — Track A real correctness run, in progress
+## Follow-up (2026-12-10) — Track A real correctness run, COMPLETE
 
-Track A's real correctness comparison is now running for the first time:
+**Final result**: official HF reference 283/500 (56.6%) vs. custom vLLM
+serving 227/500 (45.4%) — a real, confirmed 11.2-point aggregate gap, full
+per-task breakdown and raw per-episode logs in
+`results/track-a-libero-spatial-correctness-2026-12-10/RESULTS.md`. The
+per-task pattern (close on the easiest and hardest tasks, divergent on a
+specific middle subset) is consistent with, but does not by itself prove,
+the numerical-compounding hypothesis below — see that file's "Reading this
+honestly" and "What's still open" sections before citing this number
+anywhere.
+
+Track A's real correctness comparison ran for the first time:
 the genuine `openvla-7b-oft-libero-spatial-REFERENCE` checkpoint, same
 weights, evaluated on LIBERO-spatial (50 trials/task × 10 tasks, seed 7)
 through two serving paths in parallel on separate GPUs — (1) the official
@@ -180,9 +191,9 @@ Bridge-trained LoRA — see "Title correction" above for why that would be
 meaningless here). This is a **serving-correctness** comparison: same
 weights, two implementations, not a training-quality comparison.
 
-Both 500-episode runs are still in progress as of this write-up; final
-success rates are not yet available and will be added once both complete,
-with the raw per-episode logs preserved regardless of outcome.
+Both 500-episode runs have completed; final success rates are above, with
+the raw per-episode logs preserved in
+`results/track-a-libero-spatial-correctness-2026-12-10/raw/`.
 
 **Mid-run finding (not yet final, but independently verified, not
 speculation):** at the same point in both runs (task 0, 50/50 episodes

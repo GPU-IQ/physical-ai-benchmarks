@@ -1,0 +1,105 @@
+{
+  "task_suite": "libero_spatial",
+  "num_trials_per_task": 50,
+  "seed": 7,
+  "tasks": [
+    {
+      "task": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+      "reference_successes": 25,
+      "reference_trials": 50,
+      "reference_rate": 50.0,
+      "custom_vllm_successes": 4,
+      "custom_vllm_trials": 50,
+      "custom_vllm_rate": 8.0
+    },
+    {
+      "task": "pick up the black bowl next to the ramekin and place it on the plate",
+      "reference_successes": 9,
+      "reference_trials": 50,
+      "reference_rate": 18.0,
+      "custom_vllm_successes": 0,
+      "custom_vllm_trials": 50,
+      "custom_vllm_rate": 0.0
+    },
+    {
+      "task": "pick up the black bowl from table center and place it on the plate",
+      "reference_successes": 49,
+      "reference_trials": 50,
+      "reference_rate": 98.0,
+      "custom_vllm_successes": 48,
+      "custom_vllm_trials": 50,
+      "custom_vllm_rate": 96.0
+    },
+    {
+      "task": "pick up the black bowl on the cookie box and place it on the plate",
+      "reference_successes": 47,
+      "reference_trials": 50,
+      "reference_rate": 94.0,
+      "custom_vllm_successes": 47,
+      "custom_vllm_trials": 50,
+      "custom_vllm_rate": 94.0
+    },
+    {
+      "task": "pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate",
+      "reference_successes": 13,
+      "reference_trials": 50,
+      "reference_rate": 26.0,
+      "custom_vllm_successes": 11,
+      "custom_vllm_trials": 50,
+      "custom_vllm_rate": 22.0
+    },
+    {
+      "task": "pick up the black bowl on the ramekin and place it on the plate",
+      "reference_successes": 15,
+      "reference_trials": 50,
+      "reference_rate": 30.0,
+      "custom_vllm_successes": 5,
+      "custom_vllm_trials": 50,
+      "custom_vllm_rate": 10.0
+    },
+    {
+      "task": "pick up the black bowl next to the cookie box and place it on the plate",
+      "reference_successes": 44,
+      "reference_trials": 50,
+      "reference_rate": 88.0,
+      "custom_vllm_successes": 48,
+      "custom_vllm_trials": 50,
+      "custom_vllm_rate": 96.0
+    },
+    {
+      "task": "pick up the black bowl on the stove and place it on the plate",
+      "reference_successes": 26,
+      "reference_trials": 50,
+      "reference_rate": 52.0,
+      "custom_vllm_successes": 25,
+      "custom_vllm_trials": 50,
+      "custom_vllm_rate": 50.0
+    },
+    {
+      "task": "pick up the black bowl next to the plate and place it on the plate",
+      "reference_successes": 45,
+      "reference_trials": 50,
+      "reference_rate": 90.0,
+      "custom_vllm_successes": 24,
+      "custom_vllm_trials": 50,
+      "custom_vllm_rate": 48.0
+    },
+    {
+      "task": "pick up the black bowl on the wooden cabinet and place it on the plate",
+      "reference_successes": 10,
+      "reference_trials": 50,
+      "reference_rate": 20.0,
+      "custom_vllm_successes": 15,
+      "custom_vllm_trials": 50,
+      "custom_vllm_rate": 30.0
+    }
+  ],
+  "summary": {
+    "reference_successes": 283,
+    "reference_trials": 500,
+    "reference_rate": 56.6,
+    "custom_vllm_successes": 227,
+    "custom_vllm_trials": 500,
+    "custom_vllm_rate": 45.4
+  }
+}

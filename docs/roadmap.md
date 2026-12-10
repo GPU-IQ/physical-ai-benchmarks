@@ -26,11 +26,17 @@ loads and forwards the trained proprio projector through a new vLLM
 multimodal modality, verified against the real 7B model with a real
 proprio-sensitivity check) — see
 `results/historical/2026-12-run4-oft-vs-vanilla/LIMITATIONS.md`'s
-2026-12-08/09 follow-up for full detail. Still open before Track A's
-correctness comparison can run for real: the actual comparison against the
-genuine reference checkpoint on LIBERO-spatial inputs (not Bridge) — the
-implementation can now express the real model's proprio pathway, but no
-task-performance validation against the reference has been run yet.
+2026-12-08/09 follow-up for full detail. Track A's real correctness
+comparison against the genuine reference checkpoint on LIBERO-spatial
+inputs has now run (2026-12-10): official HF reference 56.6% vs. custom
+vLLM serving 45.4% — see
+`results/track-a-libero-spatial-correctness-2026-12-10/RESULTS.md` for the
+full per-task breakdown and honest reading of the gap. **Acceptance
+criterion for Track A is met**: the comparison ran against the real
+reference checkpoint, raw per-episode results were preserved, and the
+unfavorable gap was not routed around. The continual-learning protocol
+(`docs/continual-learning-protocol.md`) is next, now that this gate is
+clear.
 
 ## v0.2 — GPU performance engineering
 
