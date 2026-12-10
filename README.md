@@ -49,7 +49,7 @@ this repository is built and reviewed against.
 | Vanilla OpenVLA-7B — Hugging Face | Reference | yes |
 | Vanilla OpenVLA-7B — vLLM | Optimized autoregressive baseline | no |
 | OpenVLA-OFT — Hugging Face | Reference correctness implementation | yes |
-| OpenVLA-OFT — custom vLLM | Existing experimental implementation | no — see [results/historical/2026-12-run4-oft-vs-vanilla/LIMITATIONS.md](results/historical/2026-12-run4-oft-vs-vanilla/LIMITATIONS.md) |
+| OpenVLA-OFT — custom vLLM | Existing experimental implementation | partial — see [Track A results](results/track-a-libero-spatial-correctness-2026-12-10/RESULTS.md): a real, confirmed success-rate gap vs. the reference implementation on the same weights, not yet fully root-caused |
 | OpenVLA-OFT — optimized vLLM | Batched and profiled target | not yet implemented |
 
 Run `gpuiq-bench list-models` for the live registry
@@ -106,6 +106,30 @@ trace-driven simulations under stated service objectives.
 See [research/references.bib](research/references.bib) and
 [research/references.yaml](research/references.yaml) for the full
 bibliography with per-reference relevance/limitations metadata.
+
+## Track A — serving-correctness results (2026-12-10)
+
+The first completed, non-historical track: the real reference checkpoint
+(`openvla-7b-oft-libero-spatial-REFERENCE`), same weights, served through
+the official Hugging Face implementation vs. this project's custom vLLM
+implementation, on LIBERO-spatial (50 trials/task × 10 tasks, seed 7).
+
+| | Success rate |
+|---|---|
+| Official HF reference | 56.6% (283/500) |
+| Custom vLLM serving | 45.4% (227/500) |
+
+Per
+[v0.1's stated acceptance criterion](docs/roadmap.md), an unfavorable
+result here is a valid, reportable outcome, not something to route around
+— a real, confirmed 11.2-point gap was found, and is reported as such. Full
+per-task breakdown, raw per-episode logs, and an explicit "what this
+does/doesn't mean" discussion are in
+[the results write-up](results/track-a-libero-spatial-correctness-2026-12-10/RESULTS.md).
+The companion numerical-fidelity verification (ruling out an architectural
+bug via direct single-step comparison) is in
+[results/historical/2026-12-run4-oft-vs-vanilla/LIMITATIONS.md](results/historical/2026-12-run4-oft-vs-vanilla/LIMITATIONS.md)'s
+2026-12-10 follow-up.
 
 ## Historical preliminary results
 
