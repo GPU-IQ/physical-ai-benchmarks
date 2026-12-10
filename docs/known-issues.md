@@ -64,6 +64,66 @@ nobody re-discovers them the hard way; referenced from
   (`q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj,lm_head`) when
   training adapters intended for vLLM serving.
 
+## vLLM serving environment — LIBERO/mujoco/robosuite stack (2026-12-10)
+
+Track A's correctness run needed the full LIBERO simulation stack
+(`libero`, `robosuite`, `mujoco`, `tensorflow-cpu`, `bddl`, `gym`, etc.)
+inside `venv-vllm` too, not just the training venv — the custom vLLM model
+needs to drive the same closed-loop control as the reference eval.
+
+- **No prebuilt `mujoco==2.3.7` wheel exists for Python 3.12** (`venv-vllm`'s
+  interpreter) — only up to cp311. Built from source instead: downloaded the
+  native MuJoCo 2.3.7 release tarball, set `MUJOCO_PATH`/`MUJOCO_PLUGIN_PATH`,
+  and `pip install mujoco==2.3.7 --no-deps --no-binary mujoco`, which in turn
+  needed `cmake`, `libx11-dev`/`libxrandr-dev`/`libxinerama-dev`/
+  `libxcursor-dev`/`libxi-dev` (glfw3's CMake `find_package(X11)`), and
+  `libgl1-mesa-dev`/`libglu1-mesa-dev` (`GL/gl.h` for mujoco's `simulate`
+  target) installed first.
+- **`mujoco` and `vllm` segfault if imported in the wrong order in the same
+  process.** Both statically link their own copy of abseil-cpp; whichever
+  loads first wins symbol resolution. `import mujoco` then `import vllm` →
+  segfault (confirmed reproducibly, isolated down to exactly these two
+  imports with no other code involved). `import vllm` first, then
+  `mujoco`/`robosuite`/`libero` → works. This is the reverse of what's
+  "natural" to write, and the crash gives no useful traceback (just SIGSEGV),
+  so this is easy to lose hours to — any new script that uses both must
+  import `vllm` first, always.
+- **Importing `experiments.robot.openvla_utils`/`robot_utils`/
+  `run_libero_eval` directly in `venv-vllm` also segfaults**, even with the
+  import-order fix above — not an abseil issue this time, but because those
+  modules transitively import `prismatic.extern.hf.modeling_prismatic`
+  (written for `transformers==4.40.1`), which is incompatible with
+  `venv-vllm`'s `transformers==5.22.2`. Fix: don't import those modules at
+  all from `venv-vllm`; copy the small set of actually-needed, torch/
+  transformers-free control-loop and preprocessing functions into a
+  standalone module (`libero_control_loop_standalone.py`) instead of
+  reusing the originals by import.
+- **`NUM_ACTIONS_CHUNK` differs by robot platform and is read at import
+  time, not configurable via env var.** `oft_bench_constants.py` hardcodes
+  bridge_orig's value (5); LIBERO's real value is 8
+  (`prismatic/vla/constants.py`'s `LIBERO_CONSTANTS`). Since this constant
+  sizes the action-placeholder-token count baked into the prompt at
+  class-definition time, serving a LIBERO checkpoint through
+  `openvla_oft_vllm.py` silently uses the wrong chunk length unless a
+  parallel constants module (and a parallel copy of the model file/action
+  head file that import from it) is used. Symptom if missed: `RuntimeError:
+  shape '[1, 5, -1]' is invalid for input of size 229376` inside the action
+  head's `predict_action`.
+- **Checkpoint's `action_head--*.pt`/`proprio_projector--*.pt` state dicts
+  are saved with a `module.` prefix** (DDP-wrapped at save time) that the
+  bare `L1RegressionActionHead`/`ProprioProjector` classes' keys don't have.
+  `load_state_dict` fails with "Missing key(s)... Unexpected key(s):
+  module.model...". Fix: strip the `module.` prefix from every key before
+  loading.
+- **vLLM defaults to `limit_mm_per_prompt={"image": 1}` for this model
+  family** (vanilla OpenVLA's own `get_supported_mm_limits` caps at 1), so a
+  2-image LIBERO observation (`full_image` + `wrist_image`) fails with `At
+  most 1 image(s) may be provided in one prompt` even when
+  `limit_mm_per_prompt={"image": 2}` is passed as an engine arg — the
+  engine-arg limit is `min()`-ed against the model class's own declared
+  limit. Fix: override `get_supported_mm_limits` in the LIBERO-specific
+  processing-info subclass to report `None` (uncapped) for `image`.
+
 ## Nsight Compute / profiling
 
 - **`ERR_NVGPUCTRPERM` inside a Docker container is usually a missing

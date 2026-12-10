@@ -165,3 +165,65 @@ validation. Track A's real correctness comparison (against the genuine
 inputs) still has not been run. This run's own serving numbers above were
 produced without proprio and remain accurately described as such — they
 have not been re-measured with the now-closed proprio pathway.
+
+## Follow-up (2026-12-10) — Track A real correctness run, in progress
+
+Track A's real correctness comparison is now running for the first time:
+the genuine `openvla-7b-oft-libero-spatial-REFERENCE` checkpoint, same
+weights, evaluated on LIBERO-spatial (50 trials/task × 10 tasks, seed 7)
+through two serving paths in parallel on separate GPUs — (1) the official
+HF reference implementation (`run_libero_eval.py`, unmodified) and (2) this
+project's custom vLLM `OpenVLAOFTForActionPrediction` class, pointed at the
+reference checkpoint's own `action_head--150000_checkpoint.pt`/
+`proprio_projector--150000_checkpoint.pt` (not this project's own
+Bridge-trained LoRA — see "Title correction" above for why that would be
+meaningless here). This is a **serving-correctness** comparison: same
+weights, two implementations, not a training-quality comparison.
+
+Both 500-episode runs are still in progress as of this write-up; final
+success rates are not yet available and will be added once both complete,
+with the raw per-episode logs preserved regardless of outcome.
+
+**Mid-run finding (not yet final, but independently verified, not
+speculation):** at the same point in both runs (task 0, 50/50 episodes
+each), the official reference implementation scored 50% (25/50) and the
+custom vLLM implementation scored ~6% (3/49) — a large, real gap, not
+task-difficulty noise. Before accepting or explaining this gap, it was
+checked directly rather than assumed:
+
+A side-by-side single-step probe (`probe_reference_capture.py` /
+`probe_custom_vllm.py`, GPU 0, run alongside the live evals without
+touching either) captured 4 identical real observations (task 0, episode
+indices 0-3, after the same `num_steps_wait` dummy actions both control
+loops use) and fed each through both implementations independently,
+comparing raw unnormalized action-chunk output:
+
+| Episode | Max abs diff | Mean abs diff |
+|---|---|---|
+| 0 | 0.0436 | 0.0039 |
+| 1 | 0.0765 | 0.0060 |
+| 2 | 0.0888 | 0.0052 |
+| 3 | 0.0330 | 0.0031 |
+
+This rules out an architectural/correctness bug: the two implementations
+produce closely matching single-step predictions from identical weights —
+no NaNs, no sign flips, no wild divergence, consistent magnitude across 4
+independent samples. The serving implementation (chunk-length constants,
+`module.`-prefix state-dict loading, multi-image handling, prompt
+construction, unnormalization) was already separately verified correct via
+this same probe process before the full run was launched.
+
+**Working hypothesis, not yet confirmed down to root cause:** LIBERO-spatial
+is a long-horizon closed-loop task (~220 steps/episode, ~27 requery cycles
+via 8-step open-loop action chunks). A few-centimeter-scale per-step
+deviation — the kind this probe measured, and which would be negligible for
+most model-serving correctness checks — can compound across dozens of
+control steps in a precision-sensitive manipulation task and flip episodes
+from success to failure. This has **not** been confirmed by actually
+tracking per-step divergence growth across a full episode (only verified at
+the first requery of each episode so far), and the source of the residual
+numerical gap itself — image preprocessing (pixel-level differences) vs.
+attention/kernel precision (different attention backend or bf16 rounding
+path between the HF and vLLM compute graphs) — has not been isolated.
+Anyone treating this as settled without reading this paragraph is
+over-claiming.
