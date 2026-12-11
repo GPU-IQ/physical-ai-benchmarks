@@ -66,7 +66,11 @@ GPU_DEPRECIATION_YEARS = 4
 # as measured for this specific workload -- a real profiling pass on
 # this workload specifically would be a natural next correction.
 GPU_SUSTAINED_POWER_W = 105
-ELECTRICITY_USD_PER_KWH = 0.14
+# CORRECTED 2026-12-11, carried over from the companion repo: 0.14 was
+# an uncited "approximate" figure. CONFIRMED by direct fetch of EIA's
+# own table (epm_table_grapher.php?t=epmt_5_6_a), U.S. total industrial
+# average, September 2026 (preliminary) = 9.52 cents/kWh.
+ELECTRICITY_USD_PER_KWH = 0.0952
 PUE_OVERHEAD_FACTOR = 1.3
 
 
