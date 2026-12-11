@@ -40,6 +40,13 @@ AWS_H100_ONDEMAND_USD_PER_GPU_HR = 6.88
 AWS_H100_ONDEMAND_RANGE = (3.93, 12.30)
 AWS_H100_RESERVED_CAPACITY_BLOCK_USD_PER_GPU_HR = 5.97
 AWS_EGRESS_USD_PER_GB_FIRST_10TB = 0.09
+AWS_CROSS_REGION_USD_PER_GB = 0.02  # used only in the hybrid-DR scenario, see egress_savings_analysis
+# No enterprise egress discount is applied anywhere in this script. The
+# "Enterprise cloud egress discount reality" research report (2026-12-11)
+# found no credible, named source disclosing an actual negotiated
+# commercial-enterprise egress discount -- the 20-70% figures circulating
+# online trace to one unverified content-marketing site. $0.09/GB is used
+# as the honest list-price anchor, not a guessed discounted rate.
 
 GPU_HARDWARE_COST_USD = 13250.0  # workstation-edition proxy; see companion repo's methodology.md
 GPU_DEPRECIATION_YEARS = 4
@@ -141,6 +148,21 @@ def breakeven_analysis():
     }
 
 
+def egress_cost_internet(gb_per_month: float) -> float:
+    billable_gb = max(0, gb_per_month - 0.1)
+    return billable_gb * AWS_EGRESS_USD_PER_GB_FIRST_10TB
+
+
+def egress_cost_hybrid_with_dr_replica(gb_per_month: float) -> float:
+    """Scenario B: edge site -> primary region (internet egress) +
+    primary region -> secondary region DR replica (cross-region),
+    stacked on the same byte volume. See the companion repo's
+    breakeven_and_egress_calculator.py for the full rationale -- this is
+    a very common real deployment pattern this benchmark would otherwise
+    omit."""
+    return egress_cost_internet(gb_per_month) + gb_per_month * AWS_CROSS_REGION_USD_PER_GB
+
+
 def egress_savings_analysis(requests_per_site_per_hour: float, hours_per_day: float, num_sites: int):
     jpeg_bytes_per_frame = synthetic_libero_frame_jpeg_bytes()
     output_bytes_per_frame = action_chunk_output_bytes()
@@ -150,32 +172,58 @@ def egress_savings_analysis(requests_per_site_per_hour: float, hours_per_day: fl
     jpeg_gb_per_day = (requests_per_day * jpeg_bytes_per_frame) / 1e9
     filtered_gb_per_day = (requests_per_day * output_bytes_per_frame) / 1e9
 
-    def egress_cost(gb_per_month):
-        billable_gb = max(0, gb_per_month - 0.1)
-        return billable_gb * AWS_EGRESS_USD_PER_GB_FIRST_10TB
-
     jpeg_gb_per_month = jpeg_gb_per_day * 30
     filtered_gb_per_month = filtered_gb_per_day * 30
+
+    scenarios = {
+        "scenario_a_edge_to_single_region": {
+            "description": "Edge site -> one cloud region, pure internet egress, no replication.",
+            "if_streaming_full_jpeg_video_usd_per_month": round(egress_cost_internet(jpeg_gb_per_month), 2),
+            "if_filtering_locally_first_usd_per_month": round(egress_cost_internet(filtered_gb_per_month), 2),
+        },
+        "scenario_b_hybrid_with_dr_replica": {
+            "description": (
+                "Edge site -> primary region (internet egress, $0.09/GB) "
+                "+ primary -> secondary region DR replica (cross-region, "
+                "$0.02/GB stacked on top) -- a common enterprise DR/"
+                "compliance pattern independent of data origin."
+            ),
+            "if_streaming_full_jpeg_video_usd_per_month": round(
+                egress_cost_hybrid_with_dr_replica(jpeg_gb_per_month), 2
+            ),
+            "if_filtering_locally_first_usd_per_month": round(
+                egress_cost_hybrid_with_dr_replica(filtered_gb_per_month), 2
+            ),
+        },
+    }
 
     per_site = {
         "requests_per_day": round(requests_per_day),
         "jpeg_bytes_per_frame": jpeg_bytes_per_frame,
         "action_chunk_output_bytes_per_frame": output_bytes_per_frame,
         "data_reduction_ratio": round(data_reduction_ratio, 2),
-        "if_streaming_full_jpeg_video": {
-            "gb_per_month": round(jpeg_gb_per_month, 4),
-            "egress_usd_per_month": round(egress_cost(jpeg_gb_per_month), 2),
-        },
-        "if_filtering_locally_first": {
-            "gb_per_month": round(filtered_gb_per_month, 6),
-            "egress_usd_per_month": round(egress_cost(filtered_gb_per_month), 2),
-        },
+        "jpeg_gb_per_month": round(jpeg_gb_per_month, 4),
+        "filtered_gb_per_month": round(filtered_gb_per_month, 6),
+        "scenarios": scenarios,
     }
 
     fleet = {
         "num_sites": num_sites,
-        "egress_savings_usd_per_month_full_fleet": round(
-            num_sites * (egress_cost(jpeg_gb_per_month) - egress_cost(filtered_gb_per_month)), 2
+        "scenario_a_savings_usd_per_month_full_fleet": round(
+            num_sites
+            * (
+                scenarios["scenario_a_edge_to_single_region"]["if_streaming_full_jpeg_video_usd_per_month"]
+                - scenarios["scenario_a_edge_to_single_region"]["if_filtering_locally_first_usd_per_month"]
+            ),
+            2,
+        ),
+        "scenario_b_savings_usd_per_month_full_fleet": round(
+            num_sites
+            * (
+                scenarios["scenario_b_hybrid_with_dr_replica"]["if_streaming_full_jpeg_video_usd_per_month"]
+                - scenarios["scenario_b_hybrid_with_dr_replica"]["if_filtering_locally_first_usd_per_month"]
+            ),
+            2,
         ),
     }
 

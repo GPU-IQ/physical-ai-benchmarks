@@ -54,16 +54,37 @@ reported directly: **the egress-savings case is real for both workload
 types, but is a materially stronger case for sensor-fusion/inspection-
 style workloads than for VLA control.**
 
-**Egress savings (20-site fleet, one GPU saturated 16hr/day each):
-$6,040.57/month** — smaller than the inspection workload's $8,347.65/month
-at a similar fleet size, consistent with the smaller data-reduction
-ratio above. The per-site request volume behind this figure
-(3,836,160 req/day) assumes a GPU running at its full measured
-throughput ceiling continuously — i.e. a line busy enough to keep one
-shared GPU saturated (roughly a dozen-robot line, per the earlier
-research pass's cited SemiAnalysis figure), not a lightly loaded single
-robot. Stated directly in `track_b_results.json`'s
-`assumption_caveat` field so it isn't read as a typical site.
+**Egress savings, two scenarios** (20-site fleet, one GPU saturated
+16hr/day each):
+- **Scenario A — edge to a single region** (pure internet egress,
+  $0.09/GB): **$6,040.40/month** — smaller than the inspection
+  workload's $8,347.60/month at a similar fleet size, consistent with
+  the smaller data-reduction ratio above.
+- **Scenario B — hybrid with a DR/secondary-region replica** (adds
+  cross-region replication, ~$0.02/GB, on top of the same internet
+  egress leg — a common enterprise DR/compliance pattern independent of
+  data origin): **$7,383.00/month**, larger in absolute dollars because
+  the cross-region leg scales with the same byte-volume gap filtering
+  already created.
+
+The per-site request volume behind both figures (3,836,160 req/day)
+assumes a GPU running at its full measured throughput ceiling
+continuously — i.e. a line busy enough to keep one shared GPU saturated
+(roughly a dozen-robot line, per the earlier research pass's cited
+SemiAnalysis figure), not a lightly loaded single robot. Stated
+directly in `track_b_results.json`'s `assumption_caveat` field so it
+isn't read as a typical site.
+
+**No enterprise discount is applied to the $0.09/GB rate.** A follow-up
+deep-research pass ("Enterprise cloud egress discount reality,"
+2026-12-11) found no credible, named source disclosing an actual
+negotiated commercial-enterprise egress discount — the 20-70% figures
+circulating in procurement blogs trace to one unverified content-
+marketing site, and committed-use discount programs on all three
+hyperscalers structurally exclude or carve out egress from their
+standard terms. $0.09/GB is used as the honest list-price anchor
+throughout. See the companion repo's `docs/methodology.md` for the full
+finding and the research report itself.
 
 ## The honest cross-workload conclusion
 

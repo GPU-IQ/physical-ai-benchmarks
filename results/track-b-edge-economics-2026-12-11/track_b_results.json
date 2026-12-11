@@ -96,18 +96,25 @@
       "jpeg_bytes_per_frame": 29732,
       "action_chunk_output_bytes_per_frame": 572,
       "data_reduction_ratio": 51.98,
-      "if_streaming_full_jpeg_video": {
-        "gb_per_month": 3421.7013,
-        "egress_usd_per_month": 307.94
-      },
-      "if_filtering_locally_first": {
-        "gb_per_month": 65.828506,
-        "egress_usd_per_month": 5.92
+      "jpeg_gb_per_month": 3421.7013,
+      "filtered_gb_per_month": 65.828506,
+      "scenarios": {
+        "scenario_a_edge_to_single_region": {
+          "description": "Edge site -> one cloud region, pure internet egress, no replication.",
+          "if_streaming_full_jpeg_video_usd_per_month": 307.94,
+          "if_filtering_locally_first_usd_per_month": 5.92
+        },
+        "scenario_b_hybrid_with_dr_replica": {
+          "description": "Edge site -> primary region (internet egress, $0.09/GB) + primary -> secondary region DR replica (cross-region, $0.02/GB stacked on top) -- a common enterprise DR/compliance pattern independent of data origin.",
+          "if_streaming_full_jpeg_video_usd_per_month": 376.38,
+          "if_filtering_locally_first_usd_per_month": 7.23
+        }
       }
     },
     "fleet": {
       "num_sites": 20,
-      "egress_savings_usd_per_month_full_fleet": 6040.57
+      "scenario_a_savings_usd_per_month_full_fleet": 6040.4,
+      "scenario_b_savings_usd_per_month_full_fleet": 7383.0
     },
     "assumption_caveat": "requests_per_day (3,836,160) assumes ONE GPU running at its full measured throughput ceiling (66.6 req/s) continuously for 16.0 hours -- i.e. a fleet large enough to keep one shared GPU saturated the whole time (per the earlier research pass's SemiAnalysis-cited figure, roughly a dozen-robot line at typical per-robot request rates, not a single robot or a lightly loaded site). This is a maximum-density scenario, not a typical single-site figure -- stated directly so it isn't mistaken for one.",
     "note": "Data-reduction ratio here (~52x) is far smaller than the inspection workload's (~10,434x), because a VLA action-chunk response is a much larger payload than a single anomaly label -- 8 timesteps x 7 action dimensions of float data, not one boolean+score. This is expected and reported directly: the egress-savings case is real for both workload types, but it is a far stronger case for the inspection/sensor-fusion class of workload than for VLA control."
