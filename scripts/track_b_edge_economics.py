@@ -50,7 +50,22 @@ AWS_CROSS_REGION_USD_PER_GB = 0.02  # used only in the hybrid-DR scenario, see e
 
 GPU_HARDWARE_COST_USD = 13250.0  # workstation-edition proxy; see companion repo's methodology.md
 GPU_DEPRECIATION_YEARS = 4
-GPU_SUSTAINED_POWER_W = 450
+# CORRECTED 2026-12-11, carried over from the companion repo: this used
+# 450W, which was an unverified guess (never an actual measurement,
+# despite docs describing it as one). A real power capture on the
+# companion repo's inspection workload found true idle ~29W, idle-but-
+# loaded ~80-84W, and active single-stream compute peaking at ~92-105W.
+# 105W is used here as the best available real data point. IMPORTANT:
+# this VLA/robotics workload (OFT-style action-chunk generation) has
+# NOT been independently power-profiled -- it is almost certainly a
+# heavier forward pass than the companion repo's lightweight feature-
+# distance scorer (its own measured throughput is 66.60 req/s vs.
+# 154.13 req/s on the same hardware, implying more compute per
+# request), so its real power draw is plausibly higher than 105W. This
+# figure is carried over as the best real data available, not asserted
+# as measured for this specific workload -- a real profiling pass on
+# this workload specifically would be a natural next correction.
+GPU_SUSTAINED_POWER_W = 105
 ELECTRICITY_USD_PER_KWH = 0.14
 PUE_OVERHEAD_FACTOR = 1.3
 
@@ -122,7 +137,13 @@ def breakeven_analysis():
             "this prices bare hardware + power only, excluding chassis, "
             "networking, labor, and facility overhead beyond electricity. "
             "The real crossover utilization is almost certainly higher than "
-            "this figure."
+            "this figure. Additionally, GPU_SUSTAINED_POWER_W (105W) is "
+            "carried over from the companion repo's real measurement on a "
+            "DIFFERENT, lighter workload -- this VLA/robotics workload has "
+            "not been independently power-profiled, and since it's a "
+            "heavier forward pass (66.60 req/s vs. 154.13 req/s on "
+            "identical hardware), its real power draw is plausibly higher "
+            "than 105W, which would also push this crossover higher."
         ),
         "reserved_comparison": {
             "aws_h100_capacity_block_usd_per_hr": AWS_H100_RESERVED_CAPACITY_BLOCK_USD_PER_GPU_HR,

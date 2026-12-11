@@ -38,13 +38,23 @@ Script: `scripts/track_b_edge_economics.py`.
 
 ## Results
 
-**Break-even crossover utilization: 6.7%** (range 3.7-11.7%) — identical
+**Break-even crossover utilization: 5.8%** (range 3.2-10.1%) — identical
 to the inspection-workload benchmark's, because the edge cost model
 (bare GPU hardware + power) doesn't depend on which workload runs on it.
 What differs by workload is the GPU's own throughput ceiling, not this
 crossover point: 66.6 req/s here vs. 154.13 req/s for the simpler
 anomaly-scoring workload, because action-chunk generation is a
 materially heavier forward pass.
+
+*(Updated 2026-12-11 from an earlier 6.7% figure: the companion repo's
+power-draw assumption, 450W, turned out to be an unverified guess
+rather than a real measurement. A real power capture found true idle
+~29W and active single-stream compute peaking at ~92-105W — 105W is
+now used. This lowers edge's cost per hour and therefore the crossover
+point further. This workload has NOT been independently power-profiled
+and, being a heavier forward pass, plausibly draws more than 105W in
+reality — flagged in `track_b_results.json`'s `important_limitation`
+field rather than left unstated.)*
 
 **Data-reduction ratio: ~52x**, far smaller than the inspection
 workload's ~10,434x. An action-chunk response (8 timesteps x 7 action
