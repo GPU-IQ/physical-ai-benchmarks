@@ -14,9 +14,11 @@ jobs:
           fetch-depth: 0
       - name: Scan repository history with Gitleaks CLI
         run: |
+          set -o pipefail
           docker run --rm --network none --user "$(id -u):$(id -g)" \
             -v "$GITHUB_WORKSPACE:/repo:ro" -w /repo \
-            ghcr.io/gitleaks/gitleaks:v8.24.3 git --redact --log-opts="--all" .
+            ghcr.io/gitleaks/gitleaks:v8.24.3 git --redact --verbose --log-opts="--all" . 2>&1 |
+            sed -n -E '/Fingerprint:|leaks found|no leaks|ERR|FTL|commits scanned/p'
 
   dependency-scan:
     runs-on: ubuntu-latest
@@ -27,8 +29,10 @@ jobs:
           python-version: "3.11"
       - run: pip install pip-audit
       - run: pip install -e .
-      # The editable project is local. Audit all installed third-party dependencies.
-      - run: pip-audit --strict --skip-editable
+      - run: pip check
+      # Keep the full resolved environment except the unpublished local package.
+      - run: python -m pip uninstall -y gpuiq-bench
+      - run: pip-audit --strict
 
   large-file-check:
     runs-on: ubuntu-latest
