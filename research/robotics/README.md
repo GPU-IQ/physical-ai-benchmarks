@@ -70,6 +70,6 @@ The [harness](harness/) contains formatted study logic, not a standalone GPU ins
 
 The shared baseline driver and monitor are prior/serial01.py and prior/monitor01.py. The monitor expects a fresh run ID and an absolute UTC stop epoch, checks idle state and checksum files, and selects GPU 0. Do not invoke a monitor directly without the authorized reservation wrapper. Keep monitoring active. The one historical paused-monitor interval is excluded from uncontended comparisons.
 
-## Next experiment, still pending
+## Closed-loop timing pilot
 
-Before any closed-loop run freeze the code revision, input digests, container, device IDs, time budget, task and seed list, control frequency, stale-response rule, fallback and completion criteria. Test simulation progression during delays. A host sleep while simulation is frozen is invalid. Pair identical starting states at added 0/5/10/20/40/80/150/250 ms across all ten tasks. Record requested and realized delay including simulator tick quantization. Validate zero-delay trajectories and distinguish waiting from executing old commands. Start with one episode per task per delay for a single strategy. Treat these 80 episodes as feasibility only. Do not assign network provider labels without measured traces. No experiment is started by this document.
+See [the protocol and verification commands](delay.md). The 20 Hz controller reduces eight nominal delay labels to five distinct wait durations. The study tests feasibility with a single initial state per task. Independent replication and network measurements remain pending.

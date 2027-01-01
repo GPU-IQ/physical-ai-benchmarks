@@ -1,6 +1,6 @@
 # GPU-IQ Physical AI Benchmark Lab
 
-**When does proximity to a GPU improve robotic task completion?** We study how serving software, request timing and compute placement affect robots that share an inference service. The current measurements cover inference on recorded observations. The next study tests whether response delays change task outcomes in a simulator.
+**When does proximity to a GPU improve robotic task completion?** We study how serving software, request timing and compute placement affect robots that share an inference service. The current measurements cover inference on recorded observations. The [closed-loop pilot](research/robotics/delay.md) tests whether response delays change task outcomes in a simulator.
 
 [Study methods and tables](research/robotics/README.md) | [Operator guide](docs/operator.md) | [Proposed software architecture](research/robotics/architecture.md) | [Historical evidence](results/historical/README.md)
 
