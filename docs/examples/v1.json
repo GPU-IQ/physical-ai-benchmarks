@@ -1,0 +1,51 @@
+{
+  "schema_version": "0.1.0",
+  "experiment_id": "test-0001",
+  "timestamp_utc": "2026-12-08T00:00:00Z",
+  "track": "C",
+  "profile": "smoke",
+  "git": {
+    "commit": "deadbeef",
+    "dirty": false
+  },
+  "hardware": {
+    "gpu_uuids_or_sanitized_ids": [
+      "GPU-fake-uuid"
+    ],
+    "driver_version": "595.91.07",
+    "cuda_version": "13.2"
+  },
+  "software": {
+    "pytorch_version": "2.14.0",
+    "serving_engine": {
+      "name": "vllm",
+      "version": "0.34.0",
+      "commit": null,
+      "source": "pypi-release"
+    }
+  },
+  "model": {
+    "identifier": "openvla-vanilla-vllm",
+    "revision_or_commit": "main",
+    "checkpoint_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "is_reference_checkpoint": false
+  },
+  "dataset": {
+    "identifier": "bridge_orig",
+    "revision": "0.0.1",
+    "license": "CC-BY-4.0"
+  },
+  "execution": {
+    "concurrency_or_rate": 1,
+    "warmup_requests": 2,
+    "random_seed": 0,
+    "raw_request_count": 10,
+    "successful_request_count": 10,
+    "failed_or_timeout_count": 0
+  },
+  "results_summary": {},
+  "known_limitations": [
+    "smoke test, not publication-grade"
+  ],
+  "validation_status": "unvalidated"
+}

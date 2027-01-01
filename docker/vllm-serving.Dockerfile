@@ -36,7 +36,8 @@ RUN pip install --upgrade pip \
         timm==1.0.31 \
         vllm==0.34.0
 
-COPY pyproject.toml /workspace/pyproject.toml
-RUN pip install -e "/workspace[serving-vllm]" --no-deps
+COPY pyproject.toml README.md LICENSE NOTICE ./
+COPY src ./src
+RUN pip install . && pip check && gpuiq-bench --help
 
 CMD ["/bin/bash"]

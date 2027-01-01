@@ -29,7 +29,22 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -e ".[dev]"
-      - run: pytest tests/unit -v
+      - run: pytest tests/unit -v -rs
+      - run: python -m pytest research/robotics -q
+      - run: python -m compileall -q research/robotics
+      - name: Validate installed wheel outside checkout
+        run: |
+          pip wheel --no-deps . -w "$RUNNER_TEMP/dist"
+          python -m venv "$RUNNER_TEMP/clean"
+          source "$RUNNER_TEMP/clean/bin/activate"
+          pip install "$RUNNER_TEMP"/dist/*.whl
+          pip check
+          cd "$RUNNER_TEMP"
+          gpuiq-bench --help
+          gpuiq-bench validate --manifest "$GITHUB_WORKSPACE/docs/examples/v1.json"
+          gpuiq-bench validate --manifest "$GITHUB_WORKSPACE/docs/examples/v2.json"
+          gpuiq-bench smoke --root "$RUNNER_TEMP" --run-id ci
+          gpuiq-bench verify-bundle "$RUNNER_TEMP/ci"
 
   schema-validation:
     runs-on: ubuntu-latest

@@ -73,3 +73,35 @@ def run_checks() -> list[CheckResult]:
     )
 
     return checks
+
+
+def preflight(backend, checkpoint, disk):
+    import sys
+
+    from gpuiq_bench.models.openvla_oft.spatial import verify_snapshot
+
+    modules = "torch, torchvision, torchaudio, transformers, " + (
+        "prismatic" if backend == "hf" else "vllm"
+    )
+    for name, code in [
+        ("imports", "import " + modules),
+        ("CUDA", "import torch; print(torch.ones(1,device='cuda').item(), torch.version.cuda)"),
+        (
+            "EGL",
+            "import os; os.environ['MUJOCO_GL']='egl'; import mujoco; "
+            "m=mujoco.MjModel.from_xml_string('<mujoco/>'); r=mujoco.Renderer(m); "
+            "r.update_scene(mujoco.MjData(m)); print(r.render().shape); r.close()",
+        ),
+    ]:
+        yield CheckResult(name, *_run([sys.executable, "-c", code]))
+    usage = shutil.disk_usage(disk)
+    yield CheckResult("disk", usage.free >= max(150 * 10**9, 0.15 * usage.total), str(usage.free))
+    try:
+        if not checkpoint:
+            raise ValueError("missing --checkpoint")
+        verify_snapshot(checkpoint)
+        yield CheckResult("snapshot", True, "Spatial hashes verified")
+    except (ValueError, OSError) as exc:
+        yield CheckResult("snapshot", False, str(exc))
+    if backend == "vllm":
+        yield CheckResult("custom OFT", False, "unreviewed or unavailable")

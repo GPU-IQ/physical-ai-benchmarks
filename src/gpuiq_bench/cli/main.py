@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
 
 import click
 from rich.console import Console
@@ -19,6 +20,7 @@ from rich.table import Table
 from gpuiq_bench.cli.doctor import run_checks
 from gpuiq_bench.cli.models_registry import list_models as _list_models
 from gpuiq_bench.cli.tracks import TRACKS
+from gpuiq_bench.core import bundle
 from gpuiq_bench.core.manifest import validate_manifest
 
 console = Console()
@@ -41,9 +43,15 @@ def cli() -> None:
 
 
 @cli.command()
-def doctor() -> None:
+@click.option("--backend", type=click.Choice(["hf","vllm"]))
+@click.option("--checkpoint",type=click.Path(path_type=Path))
+@click.option("--disk",type=click.Path(path_type=Path),default=".")
+def doctor(backend,checkpoint,disk) -> None:
     """Validate the local environment (GPU, Docker, Nsight, Python deps)."""
     results = run_checks()
+    if backend:
+        from .doctor import preflight
+        results = [results[0], *preflight(backend,checkpoint,disk)]
     table = Table(title="Environment Check")
     table.add_column("Check")
     table.add_column("Status")
@@ -164,6 +172,29 @@ def verify(run_id: str) -> None:
 def dashboard() -> None:
     """Launch the local read-only results dashboard. NOT YET IMPLEMENTED."""
     _not_implemented("dashboard")
+
+
+@cli.command()
+@click.option("--root",required=True,type=click.Path(path_type=Path))
+@click.option("--run-id",required=True)
+@click.option("--dry-run",is_flag=True)
+def smoke(root,run_id,dry_run):
+    """Reserve and write a SYNTHETIC CPU fixture."""
+    try:
+        click.echo(f"SYNTHETIC {bundle.smoke(root,run_id,dry=dry_run)}")
+    except (ValueError,OSError) as exc:
+        raise click.ClickException(str(exc)) from exc
+
+
+@cli.command()
+@click.argument("path",type=click.Path(path_type=Path))
+def verify_bundle(path):
+    """Verify synthetic artifacts and event accounting."""
+    try:
+        bundle.verify(path)
+    except Exception as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo("SYNTHETIC bundle verified")
 
 
 if __name__ == "__main__":

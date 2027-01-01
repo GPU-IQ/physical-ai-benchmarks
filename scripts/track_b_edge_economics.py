@@ -282,6 +282,14 @@ def egress_savings_analysis(requests_per_site_per_hour: float, hours_per_day: fl
 
 
 if __name__ == "__main__":
+    import argparse
+    from pathlib import Path
+    from gpuiq_bench.core.storage import reserve
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run-dir", required=True, type=Path)
+    target = parser.parse_args().run_dir
+    directory = reserve(target.parent, target.name)
     out = {
         "breakeven": breakeven_analysis(),
         "egress_savings": egress_savings_analysis(
@@ -291,5 +299,5 @@ if __name__ == "__main__":
         ),
     }
     print(json.dumps(out, indent=2))
-    with open("results/track-b-edge-economics-2026-12-11/track_b_results.json", "w") as f:
+    with (directory / "track_b_results.json").open("x") as f:
         json.dump(out, f, indent=2)
