@@ -12,10 +12,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: gitleaks
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Scan repository history with Gitleaks CLI
+        run: |
+          docker run --rm --network none --user "$(id -u):$(id -g)" \
+            -v "$GITHUB_WORKSPACE:/repo:ro" -w /repo \
+            ghcr.io/gitleaks/gitleaks:v8.24.3 git --redact --log-opts="--all" .
 
   dependency-scan:
     runs-on: ubuntu-latest
@@ -26,7 +27,8 @@ jobs:
           python-version: "3.11"
       - run: pip install pip-audit
       - run: pip install -e .
-      - run: pip-audit --strict
+      # The editable project is local. Audit all installed third-party dependencies.
+      - run: pip-audit --strict --skip-editable
 
   large-file-check:
     runs-on: ubuntu-latest
