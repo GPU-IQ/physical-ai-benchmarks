@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "git": {
+      "type": "object",
+      "required": [
+        "commit",
+        "dirty"
+      ],
+      "properties": {
+        "commit": {
+          "type": "string"
+        },
+        "dirty": {
+          "type": "boolean"
+        }
+      }
+    },
+    "hardware": {
+      "type": "object",
+      "required": [
+        "cpu",
+        "gpus"
+      ]
+    },
+    "software": {
+      "type": "object",
+      "required": [
+        "python",
+        "packages"
+      ],
+      "properties": {
+        "python": {
+          "type": "string"
+        },
+        "packages": {
+          "type": "object"
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "required": [
+        "identifier",
+        "revision",
+        "sha256"
+      ]
+    },
+    "execution": {
+      "type": "object",
+      "required": [
+        "seed",
+        "clock",
+        "unit"
+      ],
+      "properties": {
+        "seed": {
+          "type": "integer"
+        },
+        "clock": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        }
+      }
+    },
+    "dataset": {
+      "type": "object",
+      "required": [
+        "identifier",
+        "revision",
+        "license"
+      ]
+    },
+    "schema_version": {
+      "const": "0.2.0"
+    },
+    "synthetic": {},
+    "profile": {},
+    "validation_status": {},
+    "adapter": {},
+    "placement": {},
+    "experiment_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "known_limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "git",
+    "hardware",
+    "software",
+    "model",
+    "execution",
+    "dataset",
+    "schema_version",
+    "synthetic",
+    "profile",
+    "validation_status",
+    "adapter",
+    "placement",
+    "experiment_id",
+    "timestamp_utc",
+    "known_limitations"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "synthetic": {
+          "const": true
+        },
+        "profile": {
+          "const": "smoke"
+        },
+        "validation_status": {
+          "const": "synthetic-only"
+        },
+        "adapter": {
+          "const": "fixture"
+        },
+        "placement": {
+          "const": "cpu"
+        }
+      }
+    },
+    {
+      "properties": {
+        "synthetic": {
+          "const": false
+        },
+        "profile": {
+          "const": "development"
+        },
+        "validation_status": {
+          "const": "unvalidated"
+        },
+        "adapter": {
+          "const": "hf-oft"
+        },
+        "placement": {
+          "const": "cuda"
+        },
+        "model": {
+          "properties": {
+            "identifier": {
+              "const": "moojink/openvla-7b-oft-finetuned-libero-spatial"
+            },
+            "revision": {
+              "pattern": "^[0-9a-f]{40}$",
+              "type": "string"
+            },
+            "sha256": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

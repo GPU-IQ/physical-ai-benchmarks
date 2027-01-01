@@ -1,0 +1,10 @@
+# Reviewed tokenizer file SHA-256 digests, scoped to the original commit and lines.
+b5aed129b2a26a6fd3f6913f99e8cd66923e4b79:src/gpuiq_bench/models/openvla_oft/lock.json:generic-api-key:6
+b5aed129b2a26a6fd3f6913f99e8cd66923e4b79:src/gpuiq_bench/models/openvla_oft/lock.json:generic-api-key:21
+b5aed129b2a26a6fd3f6913f99e8cd66923e4b79:src/gpuiq_bench/models/openvla_oft/lock.json:generic-api-key:22
+b5aed129b2a26a6fd3f6913f99e8cd66923e4b79:src/gpuiq_bench/models/openvla_oft/lock.json:generic-api-key:23
+b5aed129b2a26a6fd3f6913f99e8cd66923e4b79:src/gpuiq_bench/models/openvla_oft/lock.json:generic-api-key:24
+# Reviewed bibliography citation keys, scoped to the original commit and lines.
+f0bb98f25542c4a1f6d98e7d49af239cfcb4c918:research/references.yaml:generic-api-key:37
+f0bb98f25542c4a1f6d98e7d49af239cfcb4c918:research/references.yaml:generic-api-key:51
+f0bb98f25542c4a1f6d98e7d49af239cfcb4c918:research/references.yaml:generic-api-key:58

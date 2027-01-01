@@ -15,7 +15,7 @@ import yaml
 
 
 def _configs_dir() -> Path:
-    return Path(__file__).resolve().parents[3] / "configs" / "models"
+    return Path(__file__).resolve().parent / "configs"
 
 
 @dataclass

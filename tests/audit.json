@@ -1,0 +1,120 @@
+{
+  "physical-ai-benchmarks": {
+    "revision": "b3f778636889d567021e6c624698a910372ce244",
+    "files": {
+      "results/historical/2026-12-run1/LIMITATIONS.md": [
+        2399,
+        "f6254e9d0cfb68f74cd5ccef0686b50922aa109a97d98042587ed2dc6c57b5e8"
+      ],
+      "results/historical/2026-12-run1/inference_latency_events.jsonl": [
+        6458,
+        "215a6dad27ac5b6c439ccbfb872d4a1606f2afb9db5444e7e6a1680da8fdd962"
+      ],
+      "results/historical/2026-12-run1/inference_latency_results.json": [
+        1631,
+        "f45c15b53ad375afd73b889a1c5ff24480b13d3e0afdfe4e67bf46f00586a396"
+      ],
+      "results/historical/2026-12-run1/train_bench_results.jsonl": [
+        2340,
+        "d1477d7cea73d94b608a9efece5552cc22a4d646d2a34f039a2a72ee47242c46"
+      ],
+      "results/historical/2026-12-run2-concurrency/LIMITATIONS.md": [
+        1590,
+        "b2f5ceeb9c0eedbc0ba41874075c8ede10295e83cb2a08ddc2d8ea4611d1f233"
+      ],
+      "results/historical/2026-12-run2-concurrency/concurrency_events.jsonl": [
+        24806,
+        "bb0bc06e14e07d79f53f504e25135e2118df783ca2cc2b624c8fc943e27355b1"
+      ],
+      "results/historical/2026-12-run2-concurrency/concurrency_results.json": [
+        2800,
+        "8f2961eab9736f94544f9eef0f1930143d9fe51043d64a77be64e882949771d0"
+      ],
+      "results/historical/2026-12-run3-vllm-lora/LIMITATIONS.md": [
+        2687,
+        "327a47b2f68e3b55ace145e64616103f690a42267ff0cedcfdce8a3db4fbe8cf"
+      ],
+      "results/historical/2026-12-run3-vllm-lora/vllm_concurrency_events.jsonl": [
+        158067,
+        "5dcb3fd3154ee1a162f5d19b081cfe12fbca9b99ffbec1f2693b7eb8c58d9dad"
+      ],
+      "results/historical/2026-12-run3-vllm-lora/vllm_concurrency_results.json": [
+        5038,
+        "58a5e9a8f3c0d2e1a43bd5d93f629a17fe375d3e55f0d2a6610e7ca889763028"
+      ],
+      "results/historical/2026-12-run4-oft-vs-vanilla/LIMITATIONS.md": [
+        13622,
+        "db6094ad5c9a4798761a94631c16964f828af57605adaada60732f4da7abd852"
+      ],
+      "results/historical/2026-12-run4-oft-vs-vanilla/vllm_concurrency_oft_events.jsonl": [
+        158361,
+        "a67544caea91bf9e0e373154425d7a171cc35ac160afe7be2520bfe2a1d0d1c4"
+      ],
+      "results/historical/2026-12-run4-oft-vs-vanilla/vllm_concurrency_oft_results.json": [
+        4675,
+        "1d0b327c93fadbe0a740fa4c62de03c23a4043d01b7484286d01cf655416db97"
+      ],
+      "results/historical/README.md": [
+        1810,
+        "90379730476700a3b11d8f37c6f3488c5f692e05ae68ca41076f30814f398c7e"
+      ],
+      "results/schemas/experiment-manifest.schema.json": [
+        6265,
+        "40c4cba1b9f81b1bfa88163b0903a623071ce6f29b2dc36915c6bc95cc529ea8"
+      ],
+      "results/track-a-libero-spatial-correctness-2026-12-10/RESULTS.md": [
+        6009,
+        "40c77ea80466d5ac136e2b485470cd76290c20e79ee4648d5ff86fc11ca26690"
+      ],
+      "results/track-a-libero-spatial-correctness-2026-12-10/per_task_results.json": [
+        3213,
+        "87b848e9ddb99535963f9741764c7e491c471fcccb07884f32c927e18a3a5e89"
+      ],
+      "results/track-a-libero-spatial-correctness-2026-12-10/raw/custom_vllm_full.txt": [
+        171909,
+        "648bcdba138f456f68d1dafa3dd6cc79c57f0781ce2be3e52840b6c7963f1227"
+      ],
+      "results/track-a-libero-spatial-correctness-2026-12-10/raw/reference_full.txt": [
+        172115,
+        "54aa217f8069bd076597ac79b05515cf35bcc40418aa67ced1b58a36f922ba82"
+      ],
+      "results/track-b-edge-economics-2026-12-11/RESULTS.md": [
+        6196,
+        "b503c911d9a5883745f87f414b74ce6aeca8f8051fce09ef4061f5bf49322b00"
+      ],
+      "results/track-b-edge-economics-2026-12-11/track_b_results.json": [
+        5986,
+        "7386906728b81239f5e2a021f398c6d998356da5a2f0c27cb62525783b993c16"
+      ]
+    }
+  },
+  "edge-gpu-economics-benchmarks": {
+    "revision": "b70ce52b21956d1d8eb9763230f79cab264a4c5c",
+    "files": {
+      "results/breakeven_and_egress_results.json": [
+        6330,
+        "36dba3e8c8aec497074b3729a481e85ea90e3fd15494e243fd651f026247db78"
+      ],
+      "results/inspection_results.json": [
+        51216,
+        "56e3db67dba509e4ea0f23b20642e4db9937dc4a1d5f0880b30868f39b81740b"
+      ],
+      "results/latency_payload_decomposition.json": [
+        1101,
+        "97a864151a6562f3dedf51e6e51209002d71ec770220c0b4dc010875abcb0078"
+      ],
+      "results/latency_profile_wifi_broadband.json": [
+        18308,
+        "de8db17219cd4a2adc46594c62720104803b8c0c906710f33f5bf35a7cacd8b9"
+      ],
+      "results/latency_sliding_scale_results.json": [
+        7203,
+        "d3e9a1322d0b69b629d5f3048cf62478895702e06fb1ebfdbf8082d7729b8372"
+      ],
+      "results/raw_tcp_connect_results.json": [
+        1251,
+        "b8dd868ec554126219666083ec7e466746ba061c7dba51130e62c979ca63a13f"
+      ]
+    }
+  }
+}

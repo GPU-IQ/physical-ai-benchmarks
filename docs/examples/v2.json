@@ -1,0 +1,40 @@
+{
+  "schema_version": "0.2.0",
+  "experiment_id": "synthetic02",
+  "synthetic": true,
+  "timestamp_utc": "2026-12-28T22:59:41.474332+00:00",
+  "profile": "smoke",
+  "validation_status": "synthetic-only",
+  "adapter": "fixture",
+  "placement": "cpu",
+  "execution": {
+    "seed": 7,
+    "clock": "host-monotonic",
+    "unit": "ns"
+  },
+  "git": {
+    "commit": "unknown",
+    "dirty": true
+  },
+  "hardware": {
+    "cpu": "AMD64",
+    "gpus": null
+  },
+  "software": {
+    "python": "3.12.10",
+    "packages": {}
+  },
+  "model": {
+    "identifier": "fixture",
+    "revision": null,
+    "sha256": null
+  },
+  "dataset": {
+    "identifier": "fixture",
+    "revision": null,
+    "license": null
+  },
+  "known_limitations": [
+    "SYNTHETIC ONLY. No inference, simulator or measured performance."
+  ]
+}

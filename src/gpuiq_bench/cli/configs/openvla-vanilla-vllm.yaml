@@ -1,0 +1,14 @@
+id: openvla-vanilla-vllm
+display_name: "Vanilla OpenVLA-7B — vLLM"
+purpose: optimized-autoregressive-baseline
+checkpoint:
+  identifier: openvla/openvla-7b
+  license: MIT
+serving_engine: vllm
+is_reference_checkpoint: false
+notes: >
+  Same checkpoint as openvla-vanilla-hf, served through vLLM's native
+  OpenVLA model implementation (vllm.model_executor.models.openvla) instead
+  of plain transformers .generate(). Must pass Track A correctness
+  validation against openvla-vanilla-hf before any comparative throughput
+  claim is made.

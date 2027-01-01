@@ -87,3 +87,12 @@ class ModelAdapter(ABC):
     @abstractmethod
     def metadata(self) -> ModelMetadata:
         """Static metadata about the currently loaded model/checkpoint/adapter."""
+
+
+@dataclass(frozen=True)
+class RequestKey:
+    run: str
+    robot: str
+    episode: str
+    request: str
+    chunk: str

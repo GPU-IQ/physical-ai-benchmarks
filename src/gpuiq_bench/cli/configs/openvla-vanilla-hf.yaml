@@ -1,0 +1,11 @@
+id: openvla-vanilla-hf
+display_name: "Vanilla OpenVLA-7B — Hugging Face"
+purpose: reference
+checkpoint:
+  identifier: openvla/openvla-7b
+  license: MIT
+serving_engine: huggingface-transformers
+is_reference_checkpoint: true
+notes: >
+  The genuine published OpenVLA-7B checkpoint. This is the reference
+  implementation for anything comparing against "vanilla" OpenVLA.

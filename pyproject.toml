@@ -110,3 +110,6 @@ markers = [
     "correctness: Track A numerical correctness checks, requires reference checkpoints",
     "regression: longer-running regression checks against historical baselines",
 ]
+
+[tool.setuptools.package-data]
+gpuiq_bench = ["core/*.json","cli/configs/*.yaml","models/openvla_oft/*.json"]

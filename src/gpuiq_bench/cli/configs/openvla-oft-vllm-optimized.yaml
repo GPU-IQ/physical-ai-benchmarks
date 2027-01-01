@@ -1,0 +1,16 @@
+id: openvla-oft-vllm-optimized
+display_name: "OpenVLA-OFT — optimized vLLM (batched and profiled implementation)"
+purpose: optimization-target
+checkpoint:
+  identifier: TBD — intended to use openvla-oft-hf-reference's real checkpoint
+  license: MIT
+serving_engine: vllm
+is_reference_checkpoint: false
+status: not_yet_implemented
+notes: >
+  Planned Track E/F target: openvla-oft-vllm-custom-arch's serving path,
+  rebuilt against the real reference checkpoint (openvla-oft-hf-reference)
+  with a proprio_projector added and the action head batched across the
+  request batch instead of a per-request Python loop. Must pass Track A
+  correctness requirements before any performance claim. Not started as of
+  this config's creation (2026-12-08).

@@ -19,17 +19,10 @@ import jsonschema
 SCHEMA_VERSION = "0.1.0"
 
 
-def _schema_path() -> Path:
-    # results/schemas/ lives at the repo root, not inside the installed
-    # package — this resolves it relative to this file regardless of
-    # whether the package is installed editable or built.
-    repo_root = Path(__file__).resolve().parents[3]
-    return repo_root / "results" / "schemas" / "experiment-manifest.schema.json"
-
-
-def load_schema() -> dict[str, Any]:
-    with open(_schema_path(), encoding="utf-8") as f:
-        return json.load(f)
+def load_schema(version=SCHEMA_VERSION):
+    if version not in ("0.1.0","0.2.0"):
+        raise ValueError("unknown schema_version")
+    return json.loads(Path(__file__).with_name(version+".json").read_bytes())
 
 
 def validate_manifest(manifest: dict[str, Any]) -> list[str]:
@@ -38,7 +31,9 @@ def validate_manifest(manifest: dict[str, Any]) -> list[str]:
     Deliberately returns errors rather than raising, so callers (CLI, tests)
     can decide how to present failures instead of catching exceptions.
     """
-    schema = load_schema()
+    if not isinstance(manifest,dict) or manifest.get("schema_version") not in ("0.1.0","0.2.0"):
+        return ["missing or unknown schema_version"]
+    schema = load_schema(manifest["schema_version"])
     validator = jsonschema.Draft202012Validator(schema)
     errors = sorted(validator.iter_errors(manifest), key=lambda e: e.path)
     return [f"{'/'.join(str(p) for p in e.path) or '<root>'}: {e.message}" for e in errors]

@@ -1,158 +1,68 @@
-# GPU IQ Physical AI Benchmark Lab
+# GPU-IQ Physical AI Benchmark Lab
 
-An independent, open-source, research-grade benchmarking framework for
-evaluating the performance, scalability, correctness, reliability, and
-economics of Physical AI (vision-language-action / robotics) workloads on
-shared, multi-tenant, and distributed GPU infrastructure.
+**When does proximity to a GPU improve robotic task completion?** We study how serving software, request timing and compute placement affect robots that share an inference service. The current measurements cover inference on recorded observations. The [closed-loop pilot](research/robotics/delay.md) tests whether response delays change task outcomes in a simulator.
 
-**Status: v0.1 scaffold, pre-alpha.** This repository is under active
-construction. See [docs/roadmap.md](docs/roadmap.md) for what is and isn't
-implemented yet.
+[Study methods and tables](research/robotics/README.md) | [Operator guide](docs/operator.md) | [Proposed software architecture](research/robotics/architecture.md) | [Historical evidence](results/historical/README.md)
 
-## Mission
+## What the measurements show
 
-Move beyond conventional LLM-serving metrics (tokens/sec, requests/sec) to
-measure the operational requirements of robotic systems. The flagship
-research question:
+Ten simulated clients sent two observations per second each to a shared model. When the clients spaced requests evenly, **900 of 900** sequential responses arrived within 150 ms. When all clients sent requests together, **269 of 900** met the same deadline. The offered load was identical.
 
-> How many heterogeneous robots can a shared GPU infrastructure platform
-> economically support while maintaining model correctness, predictable
-> inference latency, action deadlines, and acceptable physical task
-> performance?
+| Clients | Arrival pattern | Sequential | Batch limit 4 | Batch limit 8 |
+|---:|---|---:|---:|---:|
+| 10 | Staggered | 100% | 100% | 100% |
+| 10 | Synchronized | 29.89% | 9.78% | 0% |
+| 12 | Staggered | 6.02% | 72.59% | 59.44% |
+| 12 | Synchronized | 18.70% | 1.11% | 0% |
 
-This project is technically independent from GPU IQ's commercial platform —
-no dependency on its application, authentication system, customer
-databases, marketplace, or proprietary APIs. See
-[docs/adr/0001-dual-dependency-environments.md](docs/adr/0001-dual-dependency-environments.md)
-for the dependency architecture.
+Each cell pools three 15-second windows. The denominator includes late and dropped requests. A **batch limit** caps how many pending requests the server processes together. It dispatches immediately without waiting for a full batch. For ten staggered clients, average batch size stayed at one under every limit. For twelve staggered clients, a limit of four yielded an average of 1.99. [Counts, batch sizes and action errors](research/robotics/tables/queue.csv) · [Other deadlines](research/robotics/tables/sensitivity.csv)
 
-## Mandatory engineering principles
+The 150 ms target is exploratory. A timely prediction can still be wrong. These short runs cannot establish production fleet capacity, battery savings, safe operation or a network advantage for any provider.
 
-- Scientific correctness takes precedence over performance optimization.
-- Never optimize toward a predetermined commercial conclusion.
-- Preserve unfavorable, failed, and inconclusive experimental results.
-- Never fabricate, interpolate, or silently replace measured data.
-- Clearly distinguish measured results, derived metrics, hypotheses,
-  simulations, and theoretical projections.
-- No bottleneck claims without profiling evidence; no physical-task claims
-  from synthetic inference alone; no "secure multi-tenancy" claims from
-  LoRA separation or GPU partitioning alone.
-- Every published experiment must be independently reproducible.
+## Experimental setup
 
-See [CLAUDE.md](CLAUDE.md) for the full engineering-principles contract
-this repository is built and reviewed against.
+- **Policy.** [OpenVLA-OFT 7B for LIBERO Spatial](src/gpuiq_bench/models/openvla_oft/lock.json) consumes an external view, a wrist view, robot state and a task instruction. It predicts eight timesteps with seven action values each.
+- **Serving.** Hugging Face Transformers (HFT) provides the reference implementation. The adapted vLLM path uses a multimodal processor, proprioception projector and action head. The table above compares dispatch policies within that adapted path. It does not compare two models.
+- **Hardware.** Replay used one NVIDIA RTX PRO 6000 Blackwell Server Edition. The KVM guest exposed two GPUs, 40 AMD EPYC 9555 vCPUs, 251 GiB RAM and one NUMA domain. A vCPU limit does not establish the number of dedicated physical cores needed.
+- **CPU sensitivity.** Four vCPUs reached 21.19 predictions/s versus 21.80 at 40. Median block p99 fell from 60.21 ms at four to 50.46 ms at sixteen. [CPU sweep](research/robotics/tables/cpu-sweep.csv) · [Concurrency and sampled GPU utilization](research/robotics/tables/fleet.csv)
 
-## Initial supported models
+## Correctness and limitations
 
-| Implementation | Purpose | Reference checkpoint? |
+In the [historical simulation](results/track-a-libero-spatial-correctness-2026-12-10/RESULTS.md), HFT succeeded in 283/500 trials and adapted vLLM in 227/500. The 11.2 percentage point gap is descriptive. The unpaired totals cannot identify the cause. The [operator guide](docs/operator.md) retains the failed numerical comparison. Later [batch checks](research/robotics/tables/parity.csv) compare with archived adapted outputs and cannot establish equivalence to HFT.
+
+Preserve failed runs and record exclusions. Keep synthetic checks separate from measurements. Cite the exact commit, workload, sample size, deadline and [limitations](results/historical/README.md) when using these results.
+
+## Research plan
+
+| Study | Hypothesis | Evidence still needed |
 |---|---|---|
-| Vanilla OpenVLA-7B — Hugging Face | Reference | yes |
-| Vanilla OpenVLA-7B — vLLM | Optimized autoregressive baseline | no |
-| OpenVLA-OFT — Hugging Face | Reference correctness implementation | yes |
-| OpenVLA-OFT — custom vLLM | Existing experimental implementation | partial — see [Track A results](results/track-a-libero-spatial-correctness-2026-12-10/RESULTS.md): a real, confirmed success-rate gap vs. the reference implementation on the same weights, not yet fully root-caused |
-| OpenVLA-OFT — optimized vLLM | Batched and profiled target | not yet implemented |
+| Shared infrastructure | Scheduling can increase useful work per GPU-hour | Sustained trials with jitter, multiple GPUs, task outcomes and wall energy |
+| Edge and cloud | Delay changes success differently across tasks | Paired closed-loop simulation with time advancing during inference, then measured network traces |
+| Embedded compute | Offloading can reduce onboard energy at comparable success | Matched local and remote trials on Orin Nano and Thor including radio, encoding and thermal costs |
 
-Run `gpuiq-bench list-models` for the live registry
-(`configs/models/*.yaml`).
+The [robot-side policy proposal](research/robotics/architecture.md) covers fallback and observation freshness. Operator integration and AMD accelerator qualification are pending. The [track roadmap](docs/roadmap.md) describes broader goals. Use the CLI to check implementation status.
 
-## Hardware requirements
+## Get started without a GPU
 
-Developed and verified on 2× NVIDIA RTX PRO 6000 Blackwell (96GB each).
-Single-GPU development is supported; some tracks (P: dual-GPU scaling)
-require two GPUs. CPU-only development (schema validation, CLI, unit
-tests) requires no GPU at all.
-
-## Installation
+From a checkout of this revision, use a fresh Python 3.12 virtual environment. Preserve original file bytes with Git's `core.autocrlf=false` when cloning.
 
 ```bash
-git clone <repo-url>
-cd physical-ai-benchmarks
-pip install -e ".[dev]"            # CLI, schemas, tests — no GPU needed
-pip install -e ".[training]"       # HuggingFace-reference stack, needs a GPU
-pip install -e ".[serving-vllm]"   # vLLM performance stack, needs a GPU
+python -m pip install -e ".[dev]" "numpy==2.4.6"
+python -m pip check
+python -m pytest tests research/robotics -q -rs
+gpuiq-bench list-models
+gpuiq-bench list-tracks
+python research/robotics/reproduce.py --help
 ```
 
-See [docker/README.md](docker/README.md) for the containerized setup
-(recommended — the training and serving-vllm dependency sets are
-intentionally incompatible in one Python environment, see ADR-0001).
+The companion integrity test skips when `EDGE_ROOT` is unset. Point it at a byte-preserving checkout of [the companion repository](https://github.com/GPU-IQ/edge-gpu-economics-benchmarks/tree/b70ce52b21956d1d8eb9763230f79cab264a4c5c) for full coverage.
 
-## Quick start
+### Reproduce or modify a study
 
-```bash
-gpuiq-bench doctor          # verify your environment
-gpuiq-bench list-models     # see registered model/serving configs
-gpuiq-bench list-tracks     # see benchmark tracks A-P and their status
-```
+1. **Inspect the results** using the [aggregate tables](research/robotics/tables/) and CPU tests in this checkout.
+2. **Rebuild the tables** from the original private evidence using the [replay guide](research/robotics/README.md). The verifier checks pinned input hashes. Use `rescore.py` to change a deadline on saved responses without running a GPU.
+3. **Run a new experiment** under a fresh ID with a versioned workload and approved hardware. Follow the [operator guide](docs/operator.md). Keep HFT and vLLM in [separate environments](docs/adr/0001-dual-dependency-environments.md). The repository excludes weights, private worker code and raw study bundles. Replaying the full GPU experiment requires those dependencies.
 
-## Benchmark tracks
+## Project information
 
-Sixteen independently executable tracks (A-P), prioritized P0-P2. See
-[docs/methodology/](docs/methodology/) for track-by-track design docs as
-they're written, and `gpuiq-bench list-tracks` for current implementation
-status. As of this writing, no track is fully implemented — v0.1 targets
-Tracks A-D (reference correctness, action-chunk normalization, unified
-latency/throughput measurement, cache-controlled workloads).
-
-## Metrics
-
-See [docs/methodology/metrics.md](docs/methodology/metrics.md) (to be
-written alongside Track C) for full definitions. The flagship metric is
-**Effective Robot Capacity per GPU** — never calculated from peak
-throughput alone, only from real experiments or explicitly-labeled
-trace-driven simulations under stated service objectives.
-
-## Research references
-
-See [research/references.bib](research/references.bib) and
-[research/references.yaml](research/references.yaml) for the full
-bibliography with per-reference relevance/limitations metadata.
-
-## Track A — serving-correctness results (2026-12-10)
-
-The first completed, non-historical track: the real reference checkpoint
-(`openvla-7b-oft-libero-spatial-REFERENCE`), same weights, served through
-the official Hugging Face implementation vs. this project's custom vLLM
-implementation, on LIBERO-spatial (50 trials/task × 10 tasks, seed 7).
-
-| | Success rate |
-|---|---|
-| Official HF reference | 56.6% (283/500) |
-| Custom vLLM serving | 45.4% (227/500) |
-
-Per
-[v0.1's stated acceptance criterion](docs/roadmap.md), an unfavorable
-result here is a valid, reportable outcome, not something to route around
-— a real, confirmed 11.2-point gap was found, and is reported as such. Full
-per-task breakdown, raw per-episode logs, and an explicit "what this
-does/doesn't mean" discussion are in
-[the results write-up](results/track-a-libero-spatial-correctness-2026-12-10/RESULTS.md).
-The companion numerical-fidelity verification (ruling out an architectural
-bug via direct single-step comparison) is in
-[results/historical/2026-12-run4-oft-vs-vanilla/LIMITATIONS.md](results/historical/2026-12-run4-oft-vs-vanilla/LIMITATIONS.md)'s
-2026-12-10 follow-up.
-
-## Historical preliminary results
-
-Four benchmark runs predate this repository (2026-12-04 to 2026-12-07,
-conducted on the same hardware). Imported with original raw data and
-per-run limitations documentation at
-[results/historical/](results/historical/README.md). **None of these are
-publication-grade** — read the historical README before citing any of
-them.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Security
-
-See [SECURITY.md](SECURITY.md).
-
-## Citation
-
-See [CITATION.cff](CITATION.cff).
-
-## License
-
-Apache License 2.0 — see [LICENSE](LICENSE). Third-party components retain
-their own licenses — see [NOTICE](NOTICE).
+[Research references](research/references.bib) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Citation](CITATION.cff) · [Apache 2.0 license](LICENSE) · [Third-party notices](NOTICE)
